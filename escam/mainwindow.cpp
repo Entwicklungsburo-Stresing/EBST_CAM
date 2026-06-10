@@ -8,6 +8,7 @@
 #include "dialogdac.h"
 #include "dialogioctrl.h"
 #include "dialogioctrl_legacy.h"
+#include "dialogsettings.h"
 #include "dialogspecialpixels.h"
 #include "dialogtriggerinfo.h"
 #include "dialogchartsettings.h"
@@ -49,6 +50,10 @@ MainWindow::MainWindow(QWidget* parent)
 	connect(ui->radioButtonLiveViewFixedSample, &QRadioButton::toggled, this, &MainWindow::adjustLiveView);
 	connect(ui->radioButtonLiveViewOff, &QRadioButton::toggled, this, &MainWindow::adjustLiveView);
 	connect(ui->radioButtonLiveViewOffNewestSample, &QRadioButton::toggled, this, &MainWindow::adjustLiveView);
+    connect(ui->radioButtonRawData, &QRadioButton::toggled, this, &MainWindow::loadCameraData);
+    connect(ui->radioButtonNoise, &QRadioButton::toggled, this, &MainWindow::loadCameraData);
+    connect(ui->radioButtonMean, &QRadioButton::toggled, this, &MainWindow::loadCameraData);
+    connect(ui->radioButtonGreyscale, &QRadioButton::toggled, this, &MainWindow::loadCameraData);
 
 	es_status_codes status = lsc.initDriver();
 	if (status != es_no_error)
@@ -637,7 +642,7 @@ void MainWindow::on_actionDump_board_registers_triggered()
 
 void MainWindow::loadCameraData()
 {
-	uint32_t pixel = 0;
+	/*uint32_t pixel = 0;
 	// Save pixel values in an array for the case when there are different pixel numbers on different PCIe boards.
 	uint32_t pixel_array[MAXPCIECARDS];
 	// camcnt is the count of all cameras
@@ -714,7 +719,28 @@ void MainWindow::loadCameraData()
 	//else
 	//	ui->chartView->chart()->legend()->setVisible(false);
 	ui->chartView->updateLabelMouseCoordinates(ui->chartView->mapFromGlobal(QCursor::pos()));
-	free(camera_data);
+	free(camera_data);*/
+
+    if (ui->radioButtonRawData->isChecked())
+    {
+        loadCameraDataRaw();
+    }
+
+    if (ui->radioButtonNoise->isChecked())
+    {
+        loadCameraDataNoise();
+    }
+
+    if (ui->radioButtonMean->isChecked())
+    {
+        loadCameraDataMean();
+    }
+
+    if (ui->radioButtonGreyscale->isChecked())
+    {
+        loadCameraDataGreyscale();
+    }
+
 	return;
 }
 
@@ -1378,3 +1404,183 @@ void MainWindow::on_actionPulse_Generator_triggered()
 	dialog->show();
 	return;
 }
+
+void MainWindow::loadCameraDataRaw()
+{
+    uint32_t pixel = 0;
+	// Save pixel values in an array for the case when there are different pixel numbers on different PCIe boards.
+	uint32_t pixel_array[MAXPCIECARDS];
+	// camcnt is the count of all cameras
+	uint32_t camcnt = 0;
+	uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
+	// showCamcnt is the count of all cameras to be shown on the chart
+	// = sum of all true settingShowCameraBaseDir settings
+	uint32_t showCamcnt = 0;
+	size_t data_array_size = 0;
+	for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
+	{
+		// Check if the drvno'th bit is set
+		if ((board_sel >> drvno) & 1)
+		{
+			// It might be dangerous to do stuff between beginGroup and endGroup. This could lead to a nested group if the stuff triggers another loading / saving of settings. It seems like it is safe here.
+			settings.beginGroup("board" + QString::number(drvno));
+			camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
+			// if camcnt is 0, treat as 1
+			if (camcnt == 0)
+				camcnt = 1;
+			pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
+			for (uint16_t cam = 0; cam < camcnt; cam++)
+			{
+				bool showCurrentCam = settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool();
+				if (showCurrentCam)
+				{
+					showCamcnt++;
+					data_array_size += pixel;
+				}
+			}
+			settings.endGroup();
+		}
+	}
+	uint16_t* camera_data = static_cast<uint16_t*>(malloc(data_array_size * sizeof(uint16_t)));
+	uint16_t* cur_data_ptr = camera_data;
+	uint32_t block = static_cast<uint32_t>(ui->horizontalSliderBlock->value() - 1);
+	uint32_t sample = static_cast<uint32_t>(ui->horizontalSliderSample->value() - 1);
+	// showedCam counts the number of cameras which are shown on the chart
+	uint32_t showedCam = 0;
+	QList<QString> lineSeriesNamesList;
+	for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
+	{
+		// Check if the drvno'th bit is set
+		if ((board_sel >> drvno) & 1)
+		{
+			settings.beginGroup("board" + QString::number(drvno));
+			camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
+			// if camcnt is 0, treat as 1
+			if (camcnt == 0)
+				camcnt = 1;
+			pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
+			for (uint16_t cam = 0; cam < camcnt; cam++)
+			{
+				bool showCurrentCam = settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool();
+				if (showCurrentCam)
+				{
+					es_status_codes status = lsc.copyOneSample(drvno, sample, block, cam, cur_data_ptr);
+					if (status != es_no_error) break;
+					pixel_array[showedCam] = pixel;
+					cur_data_ptr += pixel;
+					showedCam++;
+					lineSeriesNamesList.append(QString("Y%1 Board: %2; Camera: %3").arg(showedCam - 1).arg(static_cast<int>(drvno)).arg(static_cast<int>(cam)));
+				}
+			}
+			settings.endGroup();
+		}
+	}
+	if(showedCam)
+		ui->chartView->setChartData(camera_data, pixel_array, static_cast<uint16_t>(showCamcnt), lineSeriesNamesList);
+
+	// Deactivate legend, because it is blinking. Activate it, when a solution is found
+	//if (showedCam > 1)
+	//	ui->chartView->chart()->legend()->setVisible(true);
+	//else
+	//	ui->chartView->chart()->legend()->setVisible(false);
+	ui->chartView->updateLabelMouseCoordinates(ui->chartView->mapFromGlobal(QCursor::pos()));
+	free(camera_data);
+	return;
+}
+
+void MainWindow::loadCameraDataNoise()
+{
+    uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
+    uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
+
+    uint32_t showCamcnt = 0;
+    size_t data_array_size = 0;
+    uint32_t pixel_array[MAXPCIECARDS];
+
+    for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
+    {
+        if (!((board_sel >> 0) & 1)) continue;
+        settings.beginGroup("board" + QString::number(drvno));
+        uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
+        if (camcnt == 0) camcnt = 1;
+        uint32_t pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
+        for (uint16_t cam = 0; cam < camcnt; cam++)
+        {
+            if (settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool())
+            {
+                pixel_array[showCamcnt] = pixel;
+                data_array_size += pixel;
+                showCamcnt++;
+            }
+        }
+        settings.endGroup();
+    }
+
+    if (!showCamcnt) return;
+
+    std::vector<double> rms_data(data_array_size, 0.0);
+
+    uint32_t block = static_cast<uint32_t>(ui->horizontalSliderBlock->value() - 1);
+    uint32_t camIdx = 0;
+    size_t dataOffset = 0;
+
+    for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
+    {
+        if (!((board_sel >> 0) & 1)) continue;
+        settings.beginGroup("board" + QString::number(drvno));
+        uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
+        if (camcnt == 0) camcnt = 1;
+        uint32_t pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
+
+        for (uint16_t cam = 0; cam < camcnt; cam++)
+        {
+            if (!settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool()) continue;
+            for (uint32_t px = 0; px < pixel; px++)
+            {
+                double mwf = 0.0, trms = 0.0;
+                lsc.calcTRMS(drvno, 0, nos - 1, px, cam, &mwf, &trms);
+                rms_data[dataOffset + px] = trms;
+            }
+
+            dataOffset += pixel;
+            camIdx++;
+        }
+        settings.endGroup();
+    }
+
+    std::vector<uint16_t> chart_data(data_array_size);
+    for (size_t i = 0; i < data_array_size; i++)
+        chart_data[i] = static_cast<uint16_t>(std::clamp(rms_data[i], 0.0, 65535.0));
+    
+    QList<QString> lineSeriesNamesList;
+    uint32_t showedCam = 0;
+    for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
+    {
+        if (!((board_sel >> 0) & 1)) continue;
+        settings.beginGroup("board" + QString::number(drvno));
+        uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
+        if (camcnt == 0) camcnt = 1;
+        for (uint16_t cam = 0; cam < camcnt; cam++)
+        {
+            if (!settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool()) continue;
+            lineSeriesNamesList.append(QString("Y%1 Board: %2; Camera: %3").arg(showedCam).arg(static_cast<int>(drvno)).arg(static_cast<int>(cam)));
+            showedCam++;
+        }
+        settings.endGroup();
+    }
+
+    ui->chartView->setChartData(chart_data.data(), pixel_array, static_cast<uint16_t>(showCamcnt), lineSeriesNamesList);
+    ui->chartView->updateLabelMouseCoordinates(ui->chartView->mapFromGlobal(QCursor::pos()));
+    return;
+}
+
+void MainWindow::loadCameraDataMean()
+{
+    return;
+}
+
+void MainWindow::loadCameraDataGreyscale()
+{
+    return;
+}
+

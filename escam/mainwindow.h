@@ -47,6 +47,10 @@ private:
 	bool measureOn = false;
 	void closeEvent(QCloseEvent* event);
 	void showStatusCodeDialog(es_status_codes status);
+    void loadCameraDataRaw();
+    void loadCameraDataNoise();
+    void loadCameraDataMean();
+    void loadCameraDataGreyscale();
 private slots:
 	void on_actionEdit_triggered();
 	void on_actionRMS_triggered();
