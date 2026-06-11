@@ -24,6 +24,7 @@ public:
 	bool pointsVisible = false;
 	void setChartData(QLineSeries** series, uint16_t numberOfSets);
 	void setChartData(uint16_t* data, uint32_t* length, uint16_t numberOfSets, QList<QString> lineSeriesNamesList);
+    void setChartData(const double* data, const uint32_t* length, uint16_t numberOfSets, QList<QString> lineSeriesNamesList);
 public slots:
 	void setDefaultAxes();
 	void on_axes_changed();

@@ -283,6 +283,31 @@ void MyQChartView::setChartData(uint16_t* chartData, uint32_t* length, uint16_t 
 	return;
 }
 
+void MyQChartView::setChartData(const double* chartData, const uint32_t* length, uint16_t numberOfSets, QList<QString> lineSeriesNamesList)
+{
+    // Allocate memory for the pointer array to the QlineSeries.
+    QLineSeries** series = static_cast<QLineSeries**>(calloc(numberOfSets, sizeof(QLineSeries*)));
+    // Iterate through all data sets.
+    const double* cur_data_ptr = chartData;
+    for (uint16_t set = 0; set < numberOfSets; set++)
+    {
+        // Set the current data set to a new empty QLineSeries.
+        series[set] = new QLineSeries(this);
+        series[set]->setPointsVisible(pointsVisible);
+        series[set]->setName(lineSeriesNamesList[set]);
+        // Iterate through all data points for the current data set.
+        for (uint16_t i = 0; i < length[set]; i++)
+        {
+            // Append the current data point to the current data set.
+            series[set]->append(i, *(cur_data_ptr));
+            cur_data_ptr++;
+        }
+    }
+    setChartData(series, numberOfSets);
+    free(series);
+    return;
+}
+
 void MyQChartView::on_axes_changed()
 {
 	qsizetype pointsInRect = countPointsInRect();
