@@ -642,6 +642,7 @@ void MainWindow::on_actionDump_board_registers_triggered()
 
 void MainWindow::loadCameraData()
 {
+<<<<<<< HEAD
 	/*uint32_t pixel = 0;
 	// Save pixel values in an array for the case when there are different pixel numbers on different PCIe boards.
 	uint32_t pixel_array[MAXPCIECARDS];
@@ -721,23 +722,37 @@ void MainWindow::loadCameraData()
 	ui->chartView->updateLabelMouseCoordinates(ui->chartView->mapFromGlobal(QCursor::pos()));
 	free(camera_data);*/
 
+=======
+>>>>>>> 3a025a4a (Refactor mean and noise chart options)
     if (ui->radioButtonRawData->isChecked())
     {
+        ui->horizontalSliderSample->setEnabled(true);
+        ui->spinBoxSample->setEnabled(true);
+        ui->labelSample->setEnabled(true);
         loadCameraDataRaw();
     }
 
     if (ui->radioButtonNoise->isChecked())
     {
+        ui->horizontalSliderSample->setEnabled(false);
+        ui->spinBoxSample->setEnabled(false);
+        ui->labelSample->setEnabled(false);
         loadCameraDataNoise();
     }
 
     if (ui->radioButtonMean->isChecked())
     {
+        ui->horizontalSliderSample->setEnabled(false);
+        ui->spinBoxSample->setEnabled(false);
+        ui->labelSample->setEnabled(false);
         loadCameraDataMean();
     }
 
     if (ui->radioButtonGreyscale->isChecked())
     {
+        ui->horizontalSliderSample->setEnabled(false);
+        ui->spinBoxSample->setEnabled(false);
+        ui->labelSample->setEnabled(false);
         loadCameraDataGreyscale();
     }
 
@@ -1488,89 +1503,81 @@ void MainWindow::loadCameraDataRaw()
 	return;
 }
 
+MainWindow::CameraIterationData MainWindow::collectCameraMetadata(uint32_t board_sel, QString seriesNamePrefix)
+{
+    CameraIterationData result;
+    uint32_t shownCam = 0;
+    for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
+    {
+        // Check if the drvno'th bit is set
+        if ((board_sel >> drvno) & 1)
+        {
+            settings.beginGroup("board" + QString::number(drvno));
+            uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
+            if (camcnt == 0) camcnt = 1;
+            uint32_t pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
+            for (uint16_t cam = 0; cam < camcnt; cam++)
+            {
+                if (settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool())
+                {
+                    result.pixel_array[shownCam] = pixel;
+                    result.data_array_size += pixel;
+                    result.namesList.append(QString("%1 Board: %2; Camera: %3").arg(seriesNamePrefix).arg(static_cast<int>(drvno)).arg(static_cast<int>(cam)));
+                    result.showCamcnt++;
+                    shownCam++;
+                }
+            }
+            settings.endGroup();
+        }
+    }
+    return result;
+}
+
+std::vector<double> MainWindow::calcCameraData(const CameraIterationData& meta, uint32_t board_sel, uint32_t nos, CameraDataMode mode)
+{
+    qDebug() << "Nos: " << nos - 1;
+    std::vector<double> data(meta.data_array_size, 0.0);
+    size_t dataOffset = 0;
+    for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
+    {
+        if (!((board_sel >> drvno) & 1)) continue;
+        settings.beginGroup("board" + QString::number(drvno));
+        uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
+        if (camcnt == 0) camcnt = 1;
+        uint32_t pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
+        for (uint16_t cam = 0; cam < camcnt; cam++)
+        {
+            if (!settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool())
+                continue;
+            for (uint32_t px = 0; px < pixel; px++)
+            {
+                double mwf = 0.0, trms = 0.0;
+                uint32_t firstSample = (nos > 10) ? 10 : 0;
+                lsc.calcTRMS(drvno, firstSample, nos-1, px, cam, &mwf, &trms);
+                data[dataOffset + px] = (mode == CameraDataMode::Noise) ? trms : mwf;
+            }
+            dataOffset += pixel;
+        }
+        settings.endGroup();
+    }
+    return data;
+}
+
+void MainWindow::displayCameraData(const CameraIterationData& meta, const std::vector<double>& data)
+{
+    if (!meta.showCamcnt) return;
+    ui->chartView->setChartData(data.data(), meta.pixel_array, static_cast<uint16_t>(meta.showCamcnt), meta.namesList);
+    ui->chartView->updateLabelMouseCoordinates(ui->chartView->mapFromGlobal(QCursor::pos()));
+}
+
 void MainWindow::loadCameraDataNoise()
 {
     uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
     uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
-
-    uint32_t showCamcnt = 0;
-    size_t data_array_size = 0;
-    uint32_t pixel_array[MAXPCIECARDS];
-
-    for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
-    {
-        if (!((board_sel >> 0) & 1)) continue;
-        settings.beginGroup("board" + QString::number(drvno));
-        uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
-        if (camcnt == 0) camcnt = 1;
-        uint32_t pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
-        for (uint16_t cam = 0; cam < camcnt; cam++)
-        {
-            if (settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool())
-            {
-                pixel_array[showCamcnt] = pixel;
-                data_array_size += pixel;
-                showCamcnt++;
-            }
-        }
-        settings.endGroup();
-    }
-
-    if (!showCamcnt) return;
-
-    std::vector<double> rms_data(data_array_size, 0.0);
-
-    uint32_t block = static_cast<uint32_t>(ui->horizontalSliderBlock->value() - 1);
-    uint32_t camIdx = 0;
-    size_t dataOffset = 0;
-
-    for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
-    {
-        if (!((board_sel >> 0) & 1)) continue;
-        settings.beginGroup("board" + QString::number(drvno));
-        uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
-        if (camcnt == 0) camcnt = 1;
-        uint32_t pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
-
-        for (uint16_t cam = 0; cam < camcnt; cam++)
-        {
-            if (!settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool()) continue;
-            for (uint32_t px = 0; px < pixel; px++)
-            {
-                double mwf = 0.0, trms = 0.0;
-                lsc.calcTRMS(drvno, 0, nos - 1, px, cam, &mwf, &trms);
-                rms_data[dataOffset + px] = trms;
-            }
-
-            dataOffset += pixel;
-            camIdx++;
-        }
-        settings.endGroup();
-    }
-
-    std::vector<uint16_t> chart_data(data_array_size);
-    for (size_t i = 0; i < data_array_size; i++)
-        chart_data[i] = static_cast<uint16_t>(std::clamp(rms_data[i], 0.0, 65535.0));
-    
-    QList<QString> lineSeriesNamesList;
-    uint32_t showedCam = 0;
-    for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
-    {
-        if (!((board_sel >> 0) & 1)) continue;
-        settings.beginGroup("board" + QString::number(drvno));
-        uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
-        if (camcnt == 0) camcnt = 1;
-        for (uint16_t cam = 0; cam < camcnt; cam++)
-        {
-            if (!settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool()) continue;
-            lineSeriesNamesList.append(QString("Y%1 Board: %2; Camera: %3").arg(showedCam).arg(static_cast<int>(drvno)).arg(static_cast<int>(cam)));
-            showedCam++;
-        }
-        settings.endGroup();
-    }
-
-    ui->chartView->setChartData(chart_data.data(), pixel_array, static_cast<uint16_t>(showCamcnt), lineSeriesNamesList);
-    ui->chartView->updateLabelMouseCoordinates(ui->chartView->mapFromGlobal(QCursor::pos()));
+    CameraIterationData meta = collectCameraMetadata(board_sel, "Noise");
+    if (!meta.showCamcnt) return;
+    std::vector<double> data = calcCameraData(meta, board_sel, nos, CameraDataMode::Noise);
+    displayCameraData(meta, data);
     return;
 }
 
@@ -1578,85 +1585,10 @@ void MainWindow::loadCameraDataMean()
 {
     uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
     uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
-
-    uint32_t showCamcnt = 0;
-    size_t data_array_size = 0;
-    uint32_t pixel_array[MAXPCIECARDS];
-
-    for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
-    {
-        if (!((board_sel >> 0) & 1)) continue;
-        settings.beginGroup("board" + QString::number(drvno));
-        uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
-        if (camcnt == 0) camcnt = 1;
-        uint32_t pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
-        for (uint16_t cam = 0; cam < camcnt; cam++)
-        {
-            if (settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool())
-            {
-                pixel_array[showCamcnt] = pixel;
-                data_array_size += pixel;
-                showCamcnt++;
-            }
-        }
-        settings.endGroup();
-    }
-
-    if (!showCamcnt) return;
-
-    std::vector<double> rms_data(data_array_size, 0.0);
-
-    uint32_t block = static_cast<uint32_t>(ui->horizontalSliderBlock->value() - 1);
-    uint32_t camIdx = 0;
-    size_t dataOffset = 0;
-
-    for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
-    {
-        if (!((board_sel >> 0) & 1)) continue;
-        settings.beginGroup("board" + QString::number(drvno));
-        uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
-        if (camcnt == 0) camcnt = 1;
-        uint32_t pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
-
-        for (uint16_t cam = 0; cam < camcnt; cam++)
-        {
-            if (!settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool()) continue;
-            for (uint32_t px = 0; px < pixel; px++)
-            {
-                double mwf = 0.0, trms = 0.0;
-                lsc.calcTRMS(drvno, 0, nos - 1, px, cam, &mwf, &trms);
-                rms_data[dataOffset + px] = mwf;
-            }
-
-            dataOffset += pixel;
-            camIdx++;
-        }
-        settings.endGroup();
-    }
-
-    std::vector<uint16_t> chart_data(data_array_size);
-    for (size_t i = 0; i < data_array_size; i++)
-        chart_data[i] = static_cast<uint16_t>(std::clamp(rms_data[i], 0.0, 65535.0));
-    
-    QList<QString> lineSeriesNamesList;
-    uint32_t showedCam = 0;
-    for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
-    {
-        if (!((board_sel >> 0) & 1)) continue;
-        settings.beginGroup("board" + QString::number(drvno));
-        uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
-        if (camcnt == 0) camcnt = 1;
-        for (uint16_t cam = 0; cam < camcnt; cam++)
-        {
-            if (!settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool()) continue;
-            lineSeriesNamesList.append(QString("Y%1 Board: %2; Camera: %3").arg(showedCam).arg(static_cast<int>(drvno)).arg(static_cast<int>(cam)));
-            showedCam++;
-        }
-        settings.endGroup();
-    }
-
-    ui->chartView->setChartData(chart_data.data(), pixel_array, static_cast<uint16_t>(showCamcnt), lineSeriesNamesList);
-    ui->chartView->updateLabelMouseCoordinates(ui->chartView->mapFromGlobal(QCursor::pos()));
+    CameraIterationData meta = collectCameraMetadata(board_sel, "Mean");
+    if (!meta.showCamcnt) return;
+    std::vector<double> data = calcCameraData(meta, board_sel, nos, CameraDataMode::Mean);
+    displayCameraData(meta, data);
     return;
 }
 

@@ -47,10 +47,27 @@ private:
 	bool measureOn = false;
 	void closeEvent(QCloseEvent* event);
 	void showStatusCodeDialog(es_status_codes status);
+    struct CameraIterationData
+    {
+        uint32_t showCamcnt = 0;
+        size_t data_array_size = 0;
+        uint32_t pixel_array[MAXPCIECARDS];
+        QList<QString> namesList;
+    };
+    enum class CameraDataMode
+    {
+        Noise,
+        Mean
+    };
+    CameraIterationData collectCameraMetadata(uint32_t board_sel, QString seriesNamePrefix);
+    std::vector<double> calcCameraData(const CameraIterationData& meta, uint32_t board_sel, uint32_t nos, CameraDataMode mode);
+    void displayCameraData(const CameraIterationData& meta, const std::vector<double>& data);
     void loadCameraDataRaw();
     void loadCameraDataNoise();
     void loadCameraDataMean();
     void loadCameraDataGreyscale();
+    
+    
 private slots:
 	void on_actionEdit_triggered();
 	void on_actionRMS_triggered();
