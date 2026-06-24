@@ -1535,7 +1535,6 @@ MainWindow::CameraIterationData MainWindow::collectCameraMetadata(uint32_t board
 
 std::vector<double> MainWindow::calcCameraData(const CameraIterationData& meta, uint32_t board_sel, uint32_t nos, CameraDataMode mode)
 {
-    qDebug() << "Nos: " << nos - 1;
     std::vector<double> data(meta.data_array_size, 0.0);
     size_t dataOffset = 0;
     for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
@@ -1553,7 +1552,7 @@ std::vector<double> MainWindow::calcCameraData(const CameraIterationData& meta, 
             {
                 double mwf = 0.0, trms = 0.0;
                 uint32_t firstSample = (nos > 10) ? 10 : 0;
-                lsc.calcTRMS(drvno, firstSample, nos-1, px, cam, &mwf, &trms);
+                lsc.calcTRMS(drvno, firstSample - 1, nos - 1, px, cam, &mwf, &trms);
                 data[dataOffset + px] = (mode == CameraDataMode::Noise) ? trms : mwf;
             }
             dataOffset += pixel;
