@@ -19,6 +19,11 @@ MyQChartView::MyQChartView(QWidget* parent) : QChartView(parent)
 		curr_ymax = 0x3FFF;
 	else
 		curr_ymax = 0xFFFF;
+
+	connect(this->chart(), &QChart::plotAreaChanged, this, &MyQChartView::updateGreyscaleGeometry);
+	m_greyscaleItem = new QGraphicsPixmapItem(chart());
+	m_greyscaleItem->setZValue(10);
+	m_greyscaleItem->setVisible(false);
 }
 
 void MyQChartView::mouseReleaseEvent(QMouseEvent* event)
@@ -126,14 +131,11 @@ void MyQChartView::setDefaultAxes()
 			qreal pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
 			if (pixel - 1 > xmax)
 				xmax = pixel - 1;
-			if (settings.value(settingCameraSystemPath, settingCameraSystemDefault).toDouble() == camera_system_3030 && ymax != 0xFFFF)
-				ymax = 0x3FFF;
-			else
-				ymax = 0xFFFF;
 			settings.endGroup();
 		}
 	}
-	curr_ymax = ymax;
+
+	curr_ymax = calculateYAxisMax();
 	curr_xmax = xmax;
 	curr_xmin = 0;
 	curr_ymin = 0;
@@ -151,6 +153,7 @@ void MyQChartView::setDefaultAxes()
 
 void MyQChartView::on_rubberBandChanged()
 {
+	if (!this->rubberBandRect().isEmpty()) return; 
 	// retrieve axis pointer
 	QList<QAbstractAxis*> axes = this->chart()->axes();
 	if (axes.isEmpty()) return;
@@ -162,7 +165,6 @@ void MyQChartView::on_rubberBandChanged()
 	curr_ymax = axis1->max();
 	curr_ymin = axis1->min();
 	uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
-	qreal ymax = 0;
 	uint max_pixel = 0;
 	for (uint32_t drvno = 0; drvno < mainWindow->lsc.numberOfBoards; drvno++)
 	{
@@ -173,16 +175,10 @@ void MyQChartView::on_rubberBandChanged()
 			uint cur_pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
 			if (max_pixel < cur_pixel)
 				max_pixel = cur_pixel;
-			qreal cur_ymax;
-			if (settings.value(settingCameraSystemPath, settingCameraSystemDefault).toDouble() == 2)
-				cur_ymax = 0x3FFF;
-			else
-				cur_ymax = 0xFFFF;
-			if (ymax < cur_ymax)
-				ymax = cur_ymax;
 			settings.endGroup();
 		}
 	}
+	qreal ymax = calculateYAxisMax();
 	// apply boundaries on axes
 	if (axis0->max() > max_pixel)
 	{
@@ -241,7 +237,6 @@ void MyQChartView::setChartData(QLineSeries** series, uint16_t numberOfSets)
 	}
 	chart->createDefaultAxes();
 	QList<QAbstractAxis*> axes = this->chart()->axes();
-	if (axes.isEmpty()) return;
 	if (axes.isEmpty()) return;
 	QValueAxis* axis0 = static_cast<QValueAxis*>(axes[0]);
 	QValueAxis* axis1 = static_cast<QValueAxis*>(axes[1]);
@@ -308,6 +303,73 @@ void MyQChartView::setChartData(const double* chartData, const uint32_t* length,
     return;
 }
 
+void MyQChartView::setGreyscaleData(const uint16_t* data, int pixelWidth, int lineHeight)
+{
+	if (this->chart()->axes().size() < 2) return;
+	if (!m_greyscaleVisible) {
+		for (QAbstractSeries* series : chart()->series()) {
+			series->setVisible(false);
+		}
+	}
+
+	settings.beginGroup("board0");
+	uint16_t gammaWhite = settings.value(settingGreyscaleGammaWhitePath, settingGreyscaleGammaWhiteDefault).toUInt();
+	uint16_t gammaBlack = settings.value(settingGreyscaleGammaBlackPath, settingGreyscaleGammaBlackDefault).toUInt();
+	settings.endGroup();
+	m_greyscaleRenderer.setGamma(gammaWhite, gammaBlack);
+
+	QImage img = m_greyscaleRenderer.render(data, pixelWidth, lineHeight);
+	m_greyscalePixmap = QPixmap::fromImage(img);
+
+	m_greyscaleItem->setPixmap(m_greyscalePixmap);
+	m_greyscaleItem->setVisible(true);
+	m_greyscaleVisible = true;
+
+	curr_ymax = calculateYAxisMax();
+	this->chart()->axisY()->setMax(lineHeight - 1);
+
+	updateGreyscaleGeometry();
+
+	return;
+}
+
+void MyQChartView::updateGreyscaleGeometry()
+{
+	if (!m_greyscaleVisible || m_greyscalePixmap.isNull())
+		return;
+
+	QRectF plotArea = chart()->plotArea();
+
+	m_greyscaleItem->setPos(plotArea.topLeft());
+	m_greyscaleItem->setPixmap(m_greyscalePixmap.scaled(plotArea.width(), plotArea.height(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+
+	return;
+}
+
+void MyQChartView::resizeEvent(QResizeEvent* event)
+{
+	QChartView::resizeEvent(event);
+	updateGreyscaleGeometry();
+	return;
+}
+
+void MyQChartView::hideGreyscale()
+{
+	if (this->chart()->axes().size() < 2) return;
+	m_greyscaleItem->setVisible(false);
+	m_greyscaleVisible = false;
+
+	curr_ymax = calculateYAxisMax();
+	curr_ymin = 0;
+	this->chart()->axisY()->setMax(curr_ymax);
+	this->chart()->axisY()->setMin(curr_ymin);
+
+	for (QAbstractSeries* series : this->chart()->series()) {
+		series->setVisible(true);
+	}
+	return;
+}
+
 void MyQChartView::on_axes_changed()
 {
 	qsizetype pointsInRect = countPointsInRect();
@@ -322,6 +384,7 @@ void MyQChartView::on_axes_changed()
 		pointsVisible = false;
 		mainWindow->loadCameraData();
 	}
+
 	return;
 }
 
@@ -342,3 +405,31 @@ qsizetype MyQChartView::countPointsInRect()
 	return result.size();
 }
 
+qreal MyQChartView::calculateYAxisMax()
+{
+	if (m_greyscaleVisible) {
+		return settings.value(settingNosPath, settingNosDefault).toDouble() - 1;
+	}
+
+	uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
+	uint32_t numberOfBoardsTmp = 1;
+	if (mainWindow) numberOfBoardsTmp = mainWindow->lsc.numberOfBoards;
+
+	qreal ymax = 0;
+	for (uint32_t drvno = 0; drvno < numberOfBoardsTmp; drvno++)
+	{
+		if ((board_sel >> drvno) & 1)
+		{
+			settings.beginGroup("board" + QString::number(drvno));
+			qreal cur_ymax;
+			if (settings.value(settingCameraSystemPath, settingCameraSystemDefault).toDouble() == camera_system_3030)
+				cur_ymax = 0x3FFF;
+			else
+				cur_ymax = 0xFFFF;
+			if (ymax < cur_ymax)
+				ymax = cur_ymax;
+			settings.endGroup();
+		}
+	}
+	return ymax;
+}

@@ -11,6 +11,7 @@
 #include <QtCharts>
 #include <dialogsettings.h>
 #include "crosshairs.h"
+#include <greyscalerenderer.h>
 
 class MyQChartView : public QChartView
 {
@@ -25,6 +26,9 @@ public:
 	void setChartData(QLineSeries** series, uint16_t numberOfSets);
 	void setChartData(uint16_t* data, uint32_t* length, uint16_t numberOfSets, QList<QString> lineSeriesNamesList);
     void setChartData(const double* data, const uint32_t* length, uint16_t numberOfSets, QList<QString> lineSeriesNamesList);
+	void setGreyscaleData(const uint16_t* data, int pixelWidth, int lineHeight);
+	void hideGreyscale();
+	GreyscaleRenderer& greyscaleRenderer() { return m_greyscaleRenderer; }
 public slots:
 	void setDefaultAxes();
 	void on_axes_changed();
@@ -36,8 +40,16 @@ protected:
 	void mouseReleaseEvent(QMouseEvent* event) override;
 	void mouseMoveEvent(QMouseEvent* event) override;
 	QList<QPointF> findNearestPoint(qreal xValue);
+	void resizeEvent(QResizeEvent* event) override;
 private:
 	Crosshairs* xCrosshair;
 	QSettings settings;
+	GreyscaleRenderer m_greyscaleRenderer;
+	QGraphicsPixmapItem* m_greyscaleItem = nullptr;
+	bool m_greyscaleVisible = false;
+	QPixmap m_greyscalePixmap;
 	qsizetype countPointsInRect();
+	void updateGreyscaleGeometry();
+	qreal calculateYAxisMax();
+	
 };
