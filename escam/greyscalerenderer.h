@@ -7,7 +7,7 @@ class GreyscaleRenderer
 public:
 	struct GammaSettings
 	{
-		uint16_t white = 0xFFFF;
+		uint16_t white = 65535;
 		uint16_t black = 0;
 	};
 

@@ -160,10 +160,16 @@ constexpr auto settingServoBinPath = "servoBin";
 constexpr auto settingServoTriggerSourcePath = "servoTriggerSource";
 constexpr auto settingServoPos1Path = "servoPos1";
 constexpr auto settingServoPos2Path = "servoPos2";
+<<<<<<< HEAD
 constexpr auto settingServoStpPeriodPath = "servoStpPeriod";
 constexpr auto settingServoSeqDelayPath = "servoDelay";
 constexpr auto settingServoSeqOffsetPath = "servoOffset";
 constexpr auto settingServoResetModePath = "servoResetMode";
+=======
+// Greyscale
+constexpr auto settingGreyscaleGammaWhitePath = "greyscaleGammaWhite";
+constexpr auto settingGreyscaleGammaBlackPath = "greyscaleGammaBlack";
+>>>>>>> da4c0972 (Add greyscale gamma settings)
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class DialogSettings; }

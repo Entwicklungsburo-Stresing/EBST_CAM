@@ -130,3 +130,5 @@
 #define settingServoSeqDelayDefault					0
 #define settingServoSeqOffsetDefault				0
 #define settingServoResetModeDefault				0
+#define settingGreyscaleGammaWhiteDefault           65535
+#define settingGreyscaleGammaBlackDefault           0
