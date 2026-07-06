@@ -729,6 +729,7 @@ void MainWindow::loadCameraData()
         ui->horizontalSliderSample->setEnabled(true);
         ui->spinBoxSample->setEnabled(true);
         ui->labelSample->setEnabled(true);
+		ui->chartView->hideGreyscale();
         loadCameraDataRaw();
     }
 
@@ -737,6 +738,7 @@ void MainWindow::loadCameraData()
         ui->horizontalSliderSample->setEnabled(false);
         ui->spinBoxSample->setEnabled(false);
         ui->labelSample->setEnabled(false);
+		ui->chartView->hideGreyscale();
         loadCameraDataNoise();
     }
 
@@ -745,6 +747,7 @@ void MainWindow::loadCameraData()
         ui->horizontalSliderSample->setEnabled(false);
         ui->spinBoxSample->setEnabled(false);
         ui->labelSample->setEnabled(false);
+		ui->chartView->hideGreyscale();
         loadCameraDataMean();
     }
 
@@ -1593,6 +1596,24 @@ void MainWindow::loadCameraDataMean()
 
 void MainWindow::loadCameraDataGreyscale()
 {
+	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
+	uint32_t block = static_cast<uint32_t>(ui->horizontalSliderBlock->value() - 1);
+
+	uint32_t drvno = greyscale_viewer_board;
+	uint32_t cam = greyscale_viewer_camera;
+
+	settings.beginGroup("board" + QString::number(drvno));
+	uint32_t pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
+	settings.endGroup();
+
+	std::vector<uint16_t> data(static_cast<size_t>(pixel) * nos);
+	for (uint32_t sample = 0; sample < nos; ++sample)
+	{
+		lsc.copyOneSample(drvno, sample, block, cam, data.data() + static_cast<size_t>(sample) * pixel);
+	}
+
+	ui->chartView->setGreyscaleData(data.data(), static_cast<int>(pixel), static_cast<int>(nos));
+
     return;
 }
 
