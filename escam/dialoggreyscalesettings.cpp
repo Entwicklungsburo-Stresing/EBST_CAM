@@ -12,10 +12,12 @@ DialogGreyscaleSettings::DialogGreyscaleSettings(QWidget* parent)
 {
 	ui->setupUi(this);
 	// load current values to UI
-	ui->spinBoxWhite->setValue(mainWindow->lsc.getGammaWhite());
-	ui->spinBoxBlack->setValue(mainWindow->lsc.getGammaBlack());
+	settings.beginGroup("board" + QString::number(ui->spinBoxBoard->value()));
+	ui->spinBoxWhite->setValue(settings.value(settingGreyscaleGammaWhitePath, settingGreyscaleGammaWhiteDefault).toInt());
+	ui->spinBoxBlack->setValue(settings.value(settingGreyscaleGammaBlackPath, settingGreyscaleGammaBlackDefault).toInt());
 	ui->spinBoxBoard->setValue(mainWindow->greyscale_viewer_board);
 	ui->spinBoxCamera->setValue(mainWindow->greyscale_viewer_camera);
+	settings.endGroup();
 	// set limits to UI
 	ui->spinBoxBoard->setMaximum(mainWindow->lsc.numberOfBoards - 1);
 	if (mainWindow->lsc.numberOfBoards == 1)
@@ -34,7 +36,11 @@ DialogGreyscaleSettings::~DialogGreyscaleSettings()
  */
 void DialogGreyscaleSettings::on_spinBoxWhite_valueChanged(int value)
 {
-	mainWindow->lsc.setGammaValue(value, mainWindow->lsc.getGammaBlack());
+	//mainWindow->lsc.setGammaValue(value, mainWindow->lsc.getGammaBlack());
+	settings.beginGroup("board" + QString::number(ui->spinBoxBoard->value()));
+	settings.setValue(settingGreyscaleGammaWhitePath, value);
+	settings.endGroup();
+	
 	return;
 }
 
@@ -45,6 +51,9 @@ void DialogGreyscaleSettings::on_spinBoxWhite_valueChanged(int value)
 void DialogGreyscaleSettings::on_spinBoxBlack_valueChanged(int value)
 {
 	mainWindow->lsc.setGammaValue(mainWindow->lsc.getGammaWhite(), value);
+	settings.beginGroup("board" + QString::number(ui->spinBoxBoard->value()));
+	settings.setValue(settingGreyscaleGammaBlackPath, value);
+	settings.endGroup();
 	return;
 }
 
