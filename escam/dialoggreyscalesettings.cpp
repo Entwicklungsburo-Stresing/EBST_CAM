@@ -36,11 +36,12 @@ DialogGreyscaleSettings::~DialogGreyscaleSettings()
  */
 void DialogGreyscaleSettings::on_spinBoxWhite_valueChanged(int value)
 {
-	//mainWindow->lsc.setGammaValue(value, mainWindow->lsc.getGammaBlack());
 	settings.beginGroup("board" + QString::number(ui->spinBoxBoard->value()));
 	settings.setValue(settingGreyscaleGammaWhitePath, value);
 	settings.endGroup();
 	
+	if (mainWindow->ui->radioButtonGreyscale->isChecked()) mainWindow->loadCameraData();
+
 	return;
 }
 
@@ -54,6 +55,9 @@ void DialogGreyscaleSettings::on_spinBoxBlack_valueChanged(int value)
 	settings.beginGroup("board" + QString::number(ui->spinBoxBoard->value()));
 	settings.setValue(settingGreyscaleGammaBlackPath, value);
 	settings.endGroup();
+
+	if (mainWindow->ui->radioButtonGreyscale->isChecked()) mainWindow->loadCameraData();
+
 	return;
 }
 
