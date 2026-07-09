@@ -128,6 +128,9 @@
     <ClCompile Include="numericconverterwidget.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="greyscalerenderer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <QtMoc Include="dialogsettings.h">
@@ -315,5 +318,10 @@
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="escam_resource.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="greyscalerenderer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
