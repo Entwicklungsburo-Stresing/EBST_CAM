@@ -62,4 +62,5 @@ private:
 		QCheckBox* checkbox;
 	};
 	QList<CameraWidgetPair> m_cameraWidgets;
+	void loadGreyscaleSettings();
 };

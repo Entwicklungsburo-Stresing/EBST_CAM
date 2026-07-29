@@ -311,8 +311,8 @@ void MyQChartView::setGreyscaleData(const uint16_t* data, int pixelWidth, int li
 			series->setVisible(false);
 		}
 	}
-
-	settings.beginGroup("board0");
+	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
+	settings.beginGroup("board" + drvno);
 	uint16_t gammaWhite = settings.value(settingGreyscaleGammaWhitePath, settingGreyscaleGammaWhiteDefault).toUInt();
 	uint16_t gammaBlack = settings.value(settingGreyscaleGammaBlackPath, settingGreyscaleGammaBlackDefault).toUInt();
 	settings.endGroup();

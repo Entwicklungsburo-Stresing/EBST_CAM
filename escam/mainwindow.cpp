@@ -1517,10 +1517,10 @@ void MainWindow::loadCameraDataGreyscale()
 	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
 	uint32_t block = static_cast<uint32_t>(ui->horizontalSliderBlock->value() - 1);
 
-	uint32_t drvno = greyscale_viewer_board;
-	uint32_t cam = greyscale_viewer_camera;
+	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
 
-	settings.beginGroup("board" + QString::number(drvno));
+	settings.beginGroup("board" + drvno);
+	uint32_t cam = settings.value(settingGreyscaleCameraPath, settingGreyscaleBoardDefault).toInt();
 	uint32_t pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
 	settings.endGroup();
 
