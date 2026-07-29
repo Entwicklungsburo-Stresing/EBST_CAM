@@ -131,7 +131,7 @@
 #define settingServoSeqOffsetDefault				0
 #define settingServoResetModeDefault				0
 #define settingNoiseMeanFirstSampleDefault			0
-#define settingNosieMeanLastSampleDefault			999
+#define settingNoiseMeanLastSampleDefault			999
 #define settingGreyscaleBoardDefault				0
 #define settingGreyscaleCameraDefault				0
 #define settingGreyscaleGammaWhiteDefault           65535
