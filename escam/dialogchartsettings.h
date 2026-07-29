@@ -32,6 +32,14 @@ private slots:
 	void on_checkBoxShowCamera(bool state, int camera, uint32_t drvno);
 	void on_pushButtonDefault_pressed();
 	void lastEnabledCameraCheck();
+	void on_spinBoxNoiseMeanBoard_valueChanged(int value);
+	void on_spinBoxNoiseMeanCamera_valueChanged(int value);
+	void on_spinBoxNoiseMeanFirstSample_valueChanged(int value);
+	void on_spinBoxNoiseMeanLastSample_valueChanged(int value);
+	void on_spinBoxGreyscaleBoard_valueChanged(int value);
+	void on_spinBoxGreyscaleCamera_valueChanged(int value);
+	void on_spinBoxGreyscaleGammaBlack_valueChanged(int value);
+	void on_spinBoxGreyscaleGammaWhite_valueChanged(int value);
 #if (QT_VERSION < QT_VERSION_CHECK(6, 7, 0))
 	void on_checkBoxMirrorX_stateChanged(int state);
 	void on_checkBoxShowCrosshair_stateChanged(int state);
