@@ -27,6 +27,11 @@ DialogChartSettings::DialogChartSettings(QWidget* parent)
 	ui.checkBoxMirrorX->setChecked(settings.value(settingAxesMirrorXPath, settingAxesMirrorXPathDefault).toBool());
 	ui.checkBoxShowCrosshair->setChecked(settings.value(settingShowCrosshairPath, settingShowCrosshairDefault).toBool());
 	populateCameras();
+	QGridLayout* grid = qobject_cast<QGridLayout*>(ui.groupBoxRawData->layout());
+	grid->setColumnStretch(0, 1);
+	grid->setColumnStretch(1, 2);
+	grid->setColumnStretch(2, 30);
+	grid->setColumnStretch(3, 1);
 }
 
 DialogChartSettings::~DialogChartSettings()
@@ -115,12 +120,23 @@ void DialogChartSettings::on_checkBoxShowCrosshair_checkStateChanged(Qt::CheckSt
  */
 void DialogChartSettings::populateCameras()
 {
+	QGridLayout* gridLayout = qobject_cast<QGridLayout*>(ui.groupBoxRawData->layout());
+	if (!gridLayout) return;
+
+	for (const CameraWidgetPair& pair : m_cameraWidgets)
+	{
+		if (pair.label) delete pair.label;
+		if (pair.checkbox) delete pair.checkbox;
+	}
+	m_cameraWidgets.clear();
+
 	uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
 	uint32_t camcnt = 0;
+	int row = 0;
 	for (uint32_t drvno = 0; drvno < mainWindow->lsc.numberOfBoards; drvno++)
 	{
+		// Check if the drvno'th bit is set
 		if ((board_sel >> drvno) & 1)
-			// Check if the drvno'th bit is set
 		{
 			settings.beginGroup("board" + QString::number(drvno));
 			camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
@@ -130,23 +146,31 @@ void DialogChartSettings::populateCameras()
 				camcnt = 1;
 			for (uint16_t cam = 0; cam < camcnt; cam++)
 			{
-				QCheckBox* checkbox = new QCheckBox(("Board " + QString::number(drvno) + ", Camera " + QString::number(cam)), this);
+				QLabel* label = new QLabel(("Board " + QString::number(drvno) + ", Camera " + QString::number(cam)), this);
+				QCheckBox* checkbox = new QCheckBox(this);
+
 				settings.beginGroup("board" + QString::number(drvno));
 				bool showCam = settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool();
 				settings.endGroup();
 				checkbox->setChecked(showCam);
-				ui.verticalLayoutCameras->addWidget(checkbox);
-				// Lambda syntax is used to pass additional argument i
+
+				gridLayout->addWidget(label, row, 1);
+				gridLayout->addWidget(checkbox, row, 2);
+				row++;
+
+				m_cameraWidgets.append({ label, checkbox });
+
 #if (QT_VERSION < QT_VERSION_CHECK(6, 7, 0))
-				connect(checkbox, &QCheckBox::stateChanged, this, [checkbox, this, cam, drvno] {on_checkBoxShowCamera(checkbox->isChecked(), cam, drvno); mainWindow->loadCameraData(); });
-#else
+				connect(checkbox, &QCheckBox::stateChanged, this, [checkbox, this, cam, drvno] {on_checkBoxShowCamera(checkbox->isChecked(), cam, drvno); mainWindow->loadCameraData(); });)
+#else 
 				connect(checkbox, &QCheckBox::checkStateChanged, this, [checkbox, this, cam, drvno] {on_checkBoxShowCamera(checkbox->isChecked(), cam, drvno); mainWindow->loadCameraData(); });
 #endif
-				(mainWindow->lsc.numberOfBoards == 1 && camcnt == 1) ? checkbox->setEnabled(false) : checkbox->setEnabled(true);
 				connect(checkbox, &QCheckBox::clicked, this, &DialogChartSettings::lastEnabledCameraCheck);
 			}
 		}
 	}
+
+	lastEnabledCameraCheck();
 	return;
 }
 
@@ -172,38 +196,33 @@ void DialogChartSettings::on_pushButtonDefault_pressed()
 void DialogChartSettings::lastEnabledCameraCheck()
 {
 	int enabledCount = 0;
-	QList<QCheckBox*> allCheckBoxes;
-	int cameraCount = ui.verticalLayoutCameras->count();
 
-	for (int i = 0; i < cameraCount; ++i)
+	for (const CameraWidgetPair& pair : m_cameraWidgets)
 	{
-		QLayoutItem* item = ui.verticalLayoutCameras->itemAt(i);
-		if (!item) continue;
-		QCheckBox* checkbox = qobject_cast<QCheckBox*>(item->widget());
-		if (checkbox)
-		{
-			allCheckBoxes.append(checkbox);
-			if (checkbox->isChecked())
-				enabledCount++;
-		}
+		if (pair.checkbox && pair.checkbox->isChecked()) enabledCount++;
 	}
 
 	if (enabledCount == 1)
 	{
-		for (QCheckBox* checkbox : allCheckBoxes)
+		for (const CameraWidgetPair& pair : m_cameraWidgets)
 		{
-			if (checkbox->isChecked())
+			if (pair.checkbox && pair.checkbox->isChecked())
 			{
-				checkbox->setEnabled(false);
+				pair.checkbox->setEnabled(false);
+				if (pair.label) pair.label->setEnabled(false);
 				break;
 			}
 		}
 	}
 	else
 	{
-		for (QCheckBox* checkbox : allCheckBoxes)
+		for (const CameraWidgetPair& pair : m_cameraWidgets)
 		{
-			checkbox->setEnabled(true);
+			if (pair.checkbox)
+			{
+				pair.checkbox->setEnabled(true);
+			}
+			if (pair.label) pair.label->setEnabled(true);
 		}
 	}
 	return;

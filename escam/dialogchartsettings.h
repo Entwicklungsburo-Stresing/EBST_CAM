@@ -56,4 +56,10 @@ private:
 	qreal ymax_old = 0;
 	qreal ymin_old = 0;
 	QLineSeries* referenceSeries = nullptr;
+	struct CameraWidgetPair
+	{
+		QLabel* label;
+		QCheckBox* checkbox;
+	};
+	QList<CameraWidgetPair> m_cameraWidgets;
 };
