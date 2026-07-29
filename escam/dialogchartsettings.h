@@ -32,8 +32,6 @@ private slots:
 	void on_checkBoxShowCamera(bool state, int camera, uint32_t drvno);
 	void on_pushButtonDefault_pressed();
 	void lastEnabledCameraCheck();
-	void on_spinBoxNoiseMeanBoard_valueChanged(int value);
-	void on_spinBoxNoiseMeanCamera_valueChanged(int value);
 	void on_spinBoxNoiseMeanFirstSample_valueChanged(int value);
 	void on_spinBoxNoiseMeanLastSample_valueChanged(int value);
 	void on_spinBoxGreyscaleBoard_valueChanged(int value);

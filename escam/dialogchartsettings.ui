@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>308</width>
-    <height>281</height>
+    <width>288</width>
+    <height>311</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -35,9 +35,9 @@
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>-87</y>
-        <width>274</width>
-        <height>608</height>
+        <y>-239</y>
+        <width>262</width>
+        <height>554</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -233,9 +233,16 @@
          <property name="title">
           <string>Noise / Mean</string>
          </property>
-         <layout class="QGridLayout" name="gridLayout_3" rowstretch="0,0,0,0" columnstretch="1,2,30,1" columnminimumwidth="0,100,100,0">
-          <item row="0" column="2">
-           <widget class="QSpinBox" name="spinBoxNoiseMeanBoard"/>
+         <layout class="QGridLayout" name="gridLayout_3" rowstretch="0,0,0" columnstretch="1,2,30,1" columnminimumwidth="0,0,0,0">
+          <item row="2" column="2">
+           <widget class="QSpinBox" name="spinBoxNoiseMeanLastSample"/>
+          </item>
+          <item row="2" column="1">
+           <widget class="QLabel" name="labelNoiseMeanLastSample">
+            <property name="text">
+             <string>Last sample</string>
+            </property>
+           </widget>
           </item>
           <item row="0" column="3">
            <spacer name="horizontalSpacer_6">
@@ -249,20 +256,6 @@
              </size>
             </property>
            </spacer>
-          </item>
-          <item row="1" column="1">
-           <widget class="QLabel" name="labelNoiseMeanCamera">
-            <property name="text">
-             <string>Camera</string>
-            </property>
-           </widget>
-          </item>
-          <item row="2" column="1">
-           <widget class="QLabel" name="labelNoiseMeanFirstSample">
-            <property name="text">
-             <string>First sample</string>
-            </property>
-           </widget>
           </item>
           <item row="0" column="0">
            <spacer name="horizontalSpacer_5">
@@ -278,27 +271,14 @@
            </spacer>
           </item>
           <item row="0" column="1">
-           <widget class="QLabel" name="labelNoiseMeanBoard">
+           <widget class="QLabel" name="labelNoiseMeanFirstSample">
             <property name="text">
-             <string>Board</string>
+             <string>First sample</string>
             </property>
            </widget>
           </item>
-          <item row="3" column="1">
-           <widget class="QLabel" name="labelNoiseMeanLastSample">
-            <property name="text">
-             <string>Last sample</string>
-            </property>
-           </widget>
-          </item>
-          <item row="1" column="2">
-           <widget class="QSpinBox" name="spinBoxNoiseMeanCamera"/>
-          </item>
-          <item row="2" column="2">
+          <item row="0" column="2">
            <widget class="QSpinBox" name="spinBoxNoiseMeanFirstSample"/>
-          </item>
-          <item row="3" column="2">
-           <widget class="QSpinBox" name="spinBoxNoiseMeanLastSample"/>
           </item>
          </layout>
         </widget>
@@ -315,31 +295,45 @@
          <property name="title">
           <string>Greyscale</string>
          </property>
-         <layout class="QGridLayout" name="gridLayout_4" columnstretch="1,2,30,1" columnminimumwidth="0,100,100,0">
-          <item row="0" column="1">
-           <widget class="QLabel" name="labelGreyscaleBoard">
-            <property name="text">
-             <string>Board</string>
-            </property>
-           </widget>
-          </item>
-          <item row="0" column="3">
-           <spacer name="horizontalSpacer_8">
-            <property name="orientation">
-             <enum>Qt::Orientation::Horizontal</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>40</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
+         <layout class="QGridLayout" name="gridLayout_4" columnstretch="1,2,30,1" columnminimumwidth="0,0,0,0">
+          <item row="0" column="2">
+           <widget class="QSpinBox" name="spinBoxGreyscaleBoard"/>
           </item>
           <item row="2" column="1">
            <widget class="QLabel" name="labelGreyscaleCamera">
             <property name="text">
              <string>Black</string>
+            </property>
+           </widget>
+          </item>
+          <item row="3" column="1">
+           <widget class="QLabel" name="labelGreyscaleGammaWhite">
+            <property name="text">
+             <string>White</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="2">
+           <widget class="QSpinBox" name="spinBoxGreyscaleCamera"/>
+          </item>
+          <item row="3" column="2">
+           <widget class="QSpinBox" name="spinBoxGreyscaleGammaWhite">
+            <property name="maximum">
+             <number>65535</number>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QLabel" name="labelGreyscaleGammaBlack">
+            <property name="text">
+             <string>Camera</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QLabel" name="labelGreyscaleBoard">
+            <property name="text">
+             <string>Board</string>
             </property>
            </widget>
           </item>
@@ -356,31 +350,25 @@
             </property>
            </spacer>
           </item>
-          <item row="3" column="1">
-           <widget class="QLabel" name="labelGreyscaleGammaWhite">
-            <property name="text">
-             <string>White</string>
-            </property>
-           </widget>
-          </item>
-          <item row="0" column="2">
-           <widget class="QSpinBox" name="spinBoxGreyscaleBoard"/>
-          </item>
-          <item row="1" column="1">
-           <widget class="QLabel" name="labelGreyscaleGammaBlack">
-            <property name="text">
-             <string>Camera</string>
-            </property>
-           </widget>
-          </item>
-          <item row="1" column="2">
-           <widget class="QSpinBox" name="spinBoxGreyscaleCamera"/>
-          </item>
           <item row="2" column="2">
-           <widget class="QSpinBox" name="spinBoxGreyscaleGammaBlack"/>
+           <widget class="QSpinBox" name="spinBoxGreyscaleGammaBlack">
+            <property name="maximum">
+             <number>65535</number>
+            </property>
+           </widget>
           </item>
-          <item row="3" column="2">
-           <widget class="QSpinBox" name="spinBoxGreyscaleGammaWhite"/>
+          <item row="0" column="3">
+           <spacer name="horizontalSpacer_8">
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
           </item>
          </layout>
         </widget>

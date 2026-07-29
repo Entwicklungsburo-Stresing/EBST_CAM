@@ -229,17 +229,6 @@ void DialogChartSettings::lastEnabledCameraCheck()
 	return;
 }
 
-void DialogChartSettings::on_spinBoxNoiseMeanBoard_valueChanged(int value)
-{
-	
-	return;
-}
-
-void DialogChartSettings::on_spinBoxNoiseMeanCamera_valueChanged(int value)
-{
-	return;
-}
-
 void DialogChartSettings::on_spinBoxNoiseMeanFirstSample_valueChanged(int value)
 {
 	return;
