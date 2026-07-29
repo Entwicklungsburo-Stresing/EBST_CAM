@@ -169,6 +169,8 @@ constexpr auto settingNoiseMeanCameraPath = "noiseMeanCamera";
 constexpr auto settingNoiseMeanFirstSamplePath = "noiseMeanFirstSample";
 constexpr auto settingNoiseMeanLastSamplePath = "noiseMeanLastSample";
 // Greyscale
+constexpr auto settingGreyscaleBoardPath = "greyscaleBoard";
+constexpr auto settingGreyscaleCameraPath = "greyscaleCamera";
 constexpr auto settingGreyscaleGammaWhitePath = "greyscaleGammaWhite";
 constexpr auto settingGreyscaleGammaBlackPath = "greyscaleGammaBlack";
 
