@@ -32,7 +32,7 @@ DialogChartSettings::DialogChartSettings(QWidget* parent)
 	grid->setColumnStretch(1, 2);
 	grid->setColumnStretch(2, 30);
 	grid->setColumnStretch(3, 1);
-	loadGreyscaleSettings();
+	loadSettings();
 }
 
 DialogChartSettings::~DialogChartSettings()
@@ -231,11 +231,13 @@ void DialogChartSettings::lastEnabledCameraCheck()
 
 void DialogChartSettings::on_spinBoxNoiseMeanFirstSample_valueChanged(int value)
 {
+	settings.setValue(settingNoiseMeanFirstSamplePath, value);
 	return;
 }
 
 void DialogChartSettings::on_spinBoxNoiseMeanLastSample_valueChanged(int value)
 {
+	settings.setValue(settingNoiseMeanLastSamplePath, value);
 	return;
 }
 
@@ -279,6 +281,23 @@ void DialogChartSettings::on_spinBoxGreyscaleGammaWhite_valueChanged(int value)
 	return;
 }
 
+void DialogChartSettings::loadNoiseMeanSettings()
+{
+	uint32_t firstSample = settings.value(settingNoiseMeanFirstSamplePath, settingNoiseMeanFirstSampleDefault).toInt();
+	uint32_t lastSample = settings.value(settingNoiseMeanLastSamplePath, settingNoiseMeanLastSampleDefault).toInt();
+
+	ui.spinBoxNoiseMeanFirstSample->blockSignals(true);
+	ui.spinBoxNoiseMeanLastSample->blockSignals(true);
+
+	ui.spinBoxNoiseMeanFirstSample->setValue(firstSample);
+	ui.spinBoxNoiseMeanLastSample->setValue(lastSample);
+
+	ui.spinBoxNoiseMeanFirstSample->blockSignals(false);
+	ui.spinBoxNoiseMeanLastSample->blockSignals(false);
+	
+	return;
+}
+
 void DialogChartSettings::loadGreyscaleSettings()
 {
 	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
@@ -302,5 +321,12 @@ void DialogChartSettings::loadGreyscaleSettings()
 	ui.spinBoxGreyscaleCamera->blockSignals(false);
 	ui.spinBoxGreyscaleGammaBlack->blockSignals(false);
 	ui.spinBoxGreyscaleGammaWhite->blockSignals(false);
+	return;
+}
+
+void DialogChartSettings::loadSettings()
+{
+	loadNoiseMeanSettings();
+	loadGreyscaleSettings();
 	return;
 }

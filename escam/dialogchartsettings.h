@@ -60,5 +60,7 @@ private:
 		QCheckBox* checkbox;
 	};
 	QList<CameraWidgetPair> m_cameraWidgets;
+	void loadSettings();
+	void loadNoiseMeanSettings();
 	void loadGreyscaleSettings();
 };
