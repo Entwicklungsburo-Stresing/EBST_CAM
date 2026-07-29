@@ -164,6 +164,10 @@ constexpr auto settingServoStpPeriodPath = "servoStpPeriod";
 constexpr auto settingServoSeqDelayPath = "servoDelay";
 constexpr auto settingServoSeqOffsetPath = "servoOffset";
 constexpr auto settingServoResetModePath = "servoResetMode";
+// Noise / Mean
+constexpr auto settingNoiseMeanCameraPath = "noiseMeanCamera";
+constexpr auto settingNoiseMeanFirstSamplePath = "noiseMeanFirstSample";
+constexpr auto settingNoiseMeanLastSamplePath = "noiseMeanLastSample";
 // Greyscale
 constexpr auto settingGreyscaleGammaWhitePath = "greyscaleGammaWhite";
 constexpr auto settingGreyscaleGammaBlackPath = "greyscaleGammaBlack";
