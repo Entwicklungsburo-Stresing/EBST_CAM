@@ -26,12 +26,17 @@ DialogChartSettings::DialogChartSettings(QWidget* parent)
 	ui.spinBoxYmin->setValue(ymin_old);
 	ui.checkBoxMirrorX->setChecked(settings.value(settingAxesMirrorXPath, settingAxesMirrorXPathDefault).toBool());
 	ui.checkBoxShowCrosshair->setChecked(settings.value(settingShowCrosshairPath, settingShowCrosshairDefault).toBool());
+
 	populateCameras();
+
 	QGridLayout* grid = qobject_cast<QGridLayout*>(ui.groupBoxRawData->layout());
 	grid->setColumnStretch(0, 1);
 	grid->setColumnStretch(1, 2);
 	grid->setColumnStretch(2, 30);
 	grid->setColumnStretch(3, 1);
+
+	mainWindow->lsc.numberOfBoards > 1 ? ui.spinBoxGreyscaleBoard->setMaximum(mainWindow->lsc.numberOfBoards - 1) : ui.spinBoxGreyscaleBoard->setEnabled(false);
+
 	loadSettings();
 }
 
@@ -299,13 +304,26 @@ void DialogChartSettings::loadNoiseMeanSettings()
 }
 
 void DialogChartSettings::loadGreyscaleSettings()
-{
+{	
+	
+	
 	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
 	settings.beginGroup("board" + drvno);
 	uint32_t cam = settings.value(settingGreyscaleCameraPath, settingGreyscaleCameraDefault).toInt();
+	uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
 	uint32_t gammaBlack = settings.value(settingGreyscaleGammaBlackPath, settingGreyscaleGammaBlackDefault).toInt();
 	uint32_t gammaWhite = settings.value(settingGreyscaleGammaWhitePath, settingGreyscaleGammaWhiteDefault).toInt();
 	settings.endGroup();
+
+	if (cam > camcnt)
+	{
+		cam = settingGreyscaleCameraDefault;
+		settings.beginGroup("board" + drvno);
+		settings.setValue(settingGreyscaleCameraPath, cam);
+		settings.endGroup();
+	}
+	if (camcnt == 0) camcnt = 1;
+	camcnt > 1 ? ui.spinBoxGreyscaleCamera->setMaximum(camcnt - 1) : ui.spinBoxGreyscaleCamera->setEnabled(false);
 
 	ui.spinBoxGreyscaleBoard->blockSignals(true);
 	ui.spinBoxGreyscaleCamera->blockSignals(true);
