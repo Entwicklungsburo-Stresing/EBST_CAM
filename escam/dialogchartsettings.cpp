@@ -29,12 +29,6 @@ DialogChartSettings::DialogChartSettings(QWidget* parent)
 
 	populateCameras();
 
-	QGridLayout* grid = qobject_cast<QGridLayout*>(ui.groupBoxRawData->layout());
-	grid->setColumnStretch(0, 1);
-	grid->setColumnStretch(1, 2);
-	grid->setColumnStretch(2, 30);
-	grid->setColumnStretch(3, 1);
-
 	mainWindow->lsc.numberOfBoards > 1 ? ui.spinBoxGreyscaleBoard->setMaximum(mainWindow->lsc.numberOfBoards - 1) : ui.spinBoxGreyscaleBoard->setEnabled(false);
 
 	loadSettings();
@@ -129,7 +123,7 @@ void DialogChartSettings::on_checkBoxShowCrosshair_checkStateChanged(Qt::CheckSt
  */
 void DialogChartSettings::populateCameras()
 {
-	QGridLayout* gridLayout = qobject_cast<QGridLayout*>(ui.groupBoxRawData->layout());
+	QGridLayout* gridLayout = qobject_cast<QGridLayout*>(ui.groupBoxGeneral->layout());
 	if (!gridLayout) return;
 
 	for (const CameraWidgetPair& pair : m_cameraWidgets)
@@ -141,7 +135,7 @@ void DialogChartSettings::populateCameras()
 
 	uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
 	uint32_t camcnt = 0;
-	int row = 0;
+	int row = gridLayout->rowCount();
 	for (uint32_t drvno = 0; drvno < mainWindow->lsc.numberOfBoards; drvno++)
 	{
 		// Check if the drvno'th bit is set
