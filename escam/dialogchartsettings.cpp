@@ -38,6 +38,9 @@ DialogChartSettings::DialogChartSettings(QWidget* parent)
 	mainWindow->lsc.numberOfBoards > 1 ? ui.spinBoxGreyscaleBoard->setMaximum(mainWindow->lsc.numberOfBoards - 1) : ui.spinBoxGreyscaleBoard->setEnabled(false);
 
 	loadSettings();
+
+	setFirstLastSampleSpinBoxRange();
+	connect(mainWindow, &MainWindow::nosChanged, this, &DialogChartSettings::setFirstLastSampleSpinBoxRange);
 }
 
 DialogChartSettings::~DialogChartSettings()
@@ -300,6 +303,14 @@ void DialogChartSettings::loadNoiseMeanSettings()
 	ui.spinBoxNoiseMeanFirstSample->blockSignals(false);
 	ui.spinBoxNoiseMeanLastSample->blockSignals(false);
 	
+	return;
+}
+
+void DialogChartSettings::setFirstLastSampleSpinBoxRange()
+{
+	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
+	ui.spinBoxNoiseMeanFirstSample->setMaximum(nos - 1);
+	ui.spinBoxNoiseMeanLastSample->setMaximum(nos);
 	return;
 }
 

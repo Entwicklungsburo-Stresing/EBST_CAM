@@ -63,4 +63,5 @@ private:
 	void loadSettings();
 	void loadNoiseMeanSettings();
 	void loadGreyscaleSettings();
+	void setFirstLastSampleSpinBoxRange();
 };

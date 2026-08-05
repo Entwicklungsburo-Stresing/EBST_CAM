@@ -30,6 +30,8 @@ public:
 	Ui::MainWindow* ui;
 	uint32_t greyscale_viewer_board = 0;
 	uint32_t greyscale_viewer_camera = 0;
+signals:
+	void nosChanged();
 public slots:
 	void loadCameraData();
 	void on_measureStart();
@@ -60,7 +62,7 @@ private:
         Mean
     };
     CameraIterationData collectCameraMetadata(uint32_t board_sel, QString seriesNamePrefix);
-    std::vector<double> calcCameraData(const CameraIterationData& meta, uint32_t board_sel, uint32_t nos, CameraDataMode mode);
+    std::vector<double> calcCameraData(const CameraIterationData& meta, uint32_t board_sel, CameraDataMode mode);
     void displayCameraData(const CameraIterationData& meta, const std::vector<double>& data);
     void loadCameraDataRaw();
     void loadCameraDataNoise();

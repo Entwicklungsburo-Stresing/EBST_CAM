@@ -510,6 +510,7 @@ void MainWindow::loadSettings()
 		ui->widgetOvertempParent->setVisible(coolingOn);
 	}
 	int nos = settings.value(settingNosPath, settingNosDefault).toDouble();
+	emit nosChanged();
 	ui->horizontalSliderSample->setMaximum(nos);
 	ui->spinBoxSample->setMaximum(nos);
 	if (nos < ui->horizontalSliderSample->value())
@@ -1454,7 +1455,7 @@ MainWindow::CameraIterationData MainWindow::collectCameraMetadata(uint32_t board
     return result;
 }
 
-std::vector<double> MainWindow::calcCameraData(const CameraIterationData& meta, uint32_t board_sel, uint32_t nos, CameraDataMode mode)
+std::vector<double> MainWindow::calcCameraData(const CameraIterationData& meta, uint32_t board_sel, CameraDataMode mode)
 {
     std::vector<double> data(meta.data_array_size, 0.0);
     size_t dataOffset = 0;
@@ -1494,10 +1495,9 @@ void MainWindow::displayCameraData(const CameraIterationData& meta, const std::v
 void MainWindow::loadCameraDataNoise()
 {
     uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
-    uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
     CameraIterationData meta = collectCameraMetadata(board_sel, "Noise");
     if (!meta.showCamcnt) return;
-    std::vector<double> data = calcCameraData(meta, board_sel, nos, CameraDataMode::Noise);
+    std::vector<double> data = calcCameraData(meta, board_sel, CameraDataMode::Noise);
     displayCameraData(meta, data);
     return;
 }
@@ -1505,10 +1505,9 @@ void MainWindow::loadCameraDataNoise()
 void MainWindow::loadCameraDataMean()
 {
     uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
-    uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
     CameraIterationData meta = collectCameraMetadata(board_sel, "Mean");
     if (!meta.showCamcnt) return;
-    std::vector<double> data = calcCameraData(meta, board_sel, nos, CameraDataMode::Mean);
+    std::vector<double> data = calcCameraData(meta, board_sel, CameraDataMode::Mean);
     displayCameraData(meta, data);
     return;
 }
