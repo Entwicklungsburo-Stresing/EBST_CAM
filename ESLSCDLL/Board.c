@@ -2610,13 +2610,14 @@ double CalcRamUsageInMB(uint32_t nos, uint32_t nob)
  * @param[in] drvno identifier of PCIe card, 0 ... @ref MAXPCIECARDS, when there is only one PCIe board: always 0
  * @param[in] firstSample start sample to calculate RMS. 0...(nos-2). Typical value: 10, to skip overexposed first samples
  * @param[in] lastSample last sample to calculate RMS. firstSample+1...(nos-1).
+ * @param[in] block block of which to calculate RMS. 0...(nob-1). 
  * @param[in] TRMS_pixel pixel for calculating noise (0...(PIXEL-1))
  * @param[in] CAMpos index for camcount (0...(CAMCNT-1))
  * @param[out] mwf pointer for mean value
  * @param[out] trms pointer for noise
  * @return @ref es_status_codes
  */
-es_status_codes CalcTrms(uint32_t drvno, uint32_t firstSample, uint32_t lastSample, uint32_t TRMS_pixel, uint16_t CAMpos, double* mwf, double* trms)
+es_status_codes CalcTrms(uint32_t drvno, uint32_t firstSample, uint32_t lastSample, uint32_t block, uint32_t TRMS_pixel, uint16_t CAMpos, double* mwf, double* trms)
 {
 	if(!mwf || !trms)
 		return es_invalid_pointer;
@@ -2635,7 +2636,7 @@ es_status_codes CalcTrms(uint32_t drvno, uint32_t firstSample, uint32_t lastSamp
 	for (uint32_t scan = 0; scan < samples; scan++)
 	{
 		uint64_t TRMSpix_of_current_scan = 0;
-		es_status_codes status = GetIndexOfPixel(drvno, (uint16_t)TRMS_pixel, scan + firstSample, 0, CAMpos, &TRMSpix_of_current_scan);
+		es_status_codes status = GetIndexOfPixel(drvno, (uint16_t)TRMS_pixel, scan + firstSample, block, CAMpos, &TRMSpix_of_current_scan);
 		if (status != es_no_error) return status;
 		TRMS_pixels[scan] = userBuffer[drvno][TRMSpix_of_current_scan];
 	}

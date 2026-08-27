@@ -145,6 +145,7 @@ constexpr auto settingRMSCameraPositionPath = "rmsCameraPosition";
 constexpr auto settingRMSFirstSamplePath = "rmsFirstSample";
 constexpr auto settingRMSLastSamplePath = "rmsLastSample";
 constexpr auto settingRMSPixelPath = "rmsPixel";
+constexpr auto settingRMSBlockPath = "rmsBlock";
 // Fan control
 constexpr auto settingFanControlFanStatePath = "fanControlFanState";
 // Pulse generator

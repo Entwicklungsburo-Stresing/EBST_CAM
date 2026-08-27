@@ -19,16 +19,21 @@ DialogRMS::DialogRMS(QWidget* parent) :
 	connect(ui->spinBox_firstsample, qOverload<int>(&QSpinBox::valueChanged), this, &DialogRMS::updateRMS);
 	connect(ui->spinBox_lastsample, qOverload<int>(&QSpinBox::valueChanged), this, &DialogRMS::updateRMS);
 	connect(ui->spinBox_pixel, qOverload<int>(&QSpinBox::valueChanged), this, &DialogRMS::updateRMS);
+	connect(ui->spinBox_block, qOverload<int>(&QSpinBox::valueChanged), this, &DialogRMS::updateRMS);
 	connect(mainWindow->ui->spinBoxSample, qOverload<int>(&QSpinBox::valueChanged), this, &DialogRMS::updateSampleSize);
 
 	settings.beginGroup("board" + QString::number(ui->spinBoxBoard->value()));
 	int firstSample = settings.value(settingRMSFirstSamplePath, settingRMSFirstSampleDefault).toInt();
 	int lastSample = settings.value(settingRMSLastSamplePath, settingRMSLastSampleDefault).toInt();
 	int pixel = settings.value(settingRMSPixelPath, settingRMSPixelDefault).toInt();
+	int block = settings.value(settingRMSBlockPath, settingRMSBlockDefault).toInt();
+	int nob = settings.value(settingNobPath, settingNobDefault).toInt();
 	settings.endGroup();
 	ui->spinBox_firstsample->setValue(firstSample);
 	ui->spinBox_lastsample->setValue(lastSample);
 	ui->spinBox_pixel->setValue(pixel);
+	ui->spinBox_block->setMaximum(nob - 1);
+	ui->spinBox_block->setValue(block);
 	updateSampleSize();
 }
 
@@ -45,11 +50,12 @@ void DialogRMS::updateRMS()
 	uint32_t pixel = ui->spinBox_pixel->value();
 	uint32_t campos = ui->spinBoxCampos->value();
 	uint32_t drvno = ui->spinBoxBoard->value();
+	uint32_t block = ui->spinBox_block->value();
 	double mwf, trms;
 	QString smwf, strms;
 
 	//calculate trms
-	mainWindow->lsc.calcTRMS(drvno, firstSample, lastSample, pixel, campos, &mwf, &trms);
+	mainWindow->lsc.calcTRMS(drvno, firstSample, lastSample, pixel, block, campos, &mwf, &trms);
 	//convert the numbers to strings
 	smwf = QString::number(mwf);
 	strms = QString::number(trms);
@@ -99,6 +105,13 @@ void DialogRMS::on_spinBox_pixel_valueChanged()
 	settings.setValue(settingRMSPixelPath, ui->spinBox_pixel->value());
 	settings.endGroup();
 	return;
+}
+
+void DialogRMS::on_spinBox_block_valueChanged()
+{
+	settings.beginGroup("board" + QString::number(ui->spinBoxBoard->value()));
+	settings.setValue(settingRMSBlockPath, ui->spinBoxBoard->value());
+	settings.endGroup();
 }
 
 void DialogRMS::on_spinBoxBoard_valueChanged(int index)

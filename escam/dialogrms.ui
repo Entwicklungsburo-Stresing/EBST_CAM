@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>202</width>
-    <height>260</height>
+    <width>222</width>
+    <height>261</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -39,14 +39,34 @@
        </property>
       </widget>
      </item>
-     <item row="2" column="1">
-      <widget class="QLabel" name="labelFirstSample">
+     <item row="1" column="1">
+      <widget class="QLabel" name="labelCampos">
        <property name="text">
-        <string>first sample</string>
+        <string>Camera position</string>
        </property>
       </widget>
      </item>
-     <item row="6" column="2">
+     <item row="7" column="1">
+      <widget class="QLabel" name="labelTrms">
+       <property name="text">
+        <string>trms</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="2">
+      <widget class="QSpinBox" name="spinBox_lastsample">
+       <property name="minimum">
+        <number>2</number>
+       </property>
+       <property name="maximum">
+        <number>1000000</number>
+       </property>
+       <property name="value">
+        <number>1000</number>
+       </property>
+      </widget>
+     </item>
+     <item row="7" column="2">
       <widget class="QLabel" name="label_trms">
        <property name="text">
         <string>0</string>
@@ -66,13 +86,6 @@
        </property>
       </widget>
      </item>
-     <item row="6" column="1">
-      <widget class="QLabel" name="labelTrms">
-       <property name="text">
-        <string>trms</string>
-       </property>
-      </widget>
-     </item>
      <item row="0" column="1">
       <widget class="QLabel" name="labelBoard">
        <property name="text">
@@ -80,17 +93,17 @@
        </property>
       </widget>
      </item>
-     <item row="1" column="1">
-      <widget class="QLabel" name="labelCampos">
+     <item row="2" column="1">
+      <widget class="QLabel" name="labelFirstSample">
        <property name="text">
-        <string>Camera position</string>
+        <string>first sample</string>
        </property>
       </widget>
      </item>
-     <item row="5" column="1">
-      <widget class="QLabel" name="labelMwf">
+     <item row="4" column="1">
+      <widget class="QLabel" name="labelPixel">
        <property name="text">
-        <string>mwf</string>
+        <string>pixel</string>
        </property>
       </widget>
      </item>
@@ -107,17 +120,24 @@
        </property>
       </spacer>
      </item>
+     <item row="6" column="2">
+      <widget class="QLabel" name="label_mwf">
+       <property name="text">
+        <string>0</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="2">
+      <widget class="QSpinBox" name="spinBoxBoard">
+       <property name="maximum">
+        <number>4</number>
+       </property>
+      </widget>
+     </item>
      <item row="3" column="1">
       <widget class="QLabel" name="labelLastSample">
        <property name="text">
         <string>last sample</string>
-       </property>
-      </widget>
-     </item>
-     <item row="4" column="2">
-      <widget class="QSpinBox" name="spinBox_pixel">
-       <property name="maximum">
-        <number>10000</number>
        </property>
       </widget>
      </item>
@@ -134,39 +154,29 @@
        </property>
       </spacer>
      </item>
+     <item row="6" column="1">
+      <widget class="QLabel" name="labelMwf">
+       <property name="text">
+        <string>mwf</string>
+       </property>
+      </widget>
+     </item>
+     <item row="4" column="2">
+      <widget class="QSpinBox" name="spinBox_pixel">
+       <property name="maximum">
+        <number>10000</number>
+       </property>
+      </widget>
+     </item>
+     <item row="5" column="1">
+      <widget class="QLabel" name="labelBlock">
+       <property name="text">
+        <string>block</string>
+       </property>
+      </widget>
+     </item>
      <item row="5" column="2">
-      <widget class="QLabel" name="label_mwf">
-       <property name="text">
-        <string>0</string>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="2">
-      <widget class="QSpinBox" name="spinBox_lastsample">
-       <property name="minimum">
-        <number>2</number>
-       </property>
-       <property name="maximum">
-        <number>1000000</number>
-       </property>
-       <property name="value">
-        <number>1000</number>
-       </property>
-      </widget>
-     </item>
-     <item row="4" column="1">
-      <widget class="QLabel" name="labelPixel">
-       <property name="text">
-        <string>pixel</string>
-       </property>
-      </widget>
-     </item>
-     <item row="0" column="2">
-      <widget class="QSpinBox" name="spinBoxBoard">
-       <property name="maximum">
-        <number>4</number>
-       </property>
-      </widget>
+      <widget class="QSpinBox" name="spinBox_block"/>
      </item>
     </layout>
    </item>

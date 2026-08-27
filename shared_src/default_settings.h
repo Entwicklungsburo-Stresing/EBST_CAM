@@ -109,6 +109,7 @@
 #define settingRMSFirstSampleDefault				10
 #define settingRMSLastSampleDefault					100
 #define settingRMSPixelDefault						20
+#define settingRMSBlockDefault						0
 #define settingFanControlFanStateDefault			1
 #define settingIoctrlDelayIn1nsDefault				0
 #define settingIoctrlWidthIn1nsDefault				3200
