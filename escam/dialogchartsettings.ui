@@ -46,14 +46,14 @@
          <property name="font">
           <font>
            <pointsize>12</pointsize>
-           <bold>false</bold>
+           <fontweight>DemiBold</fontweight>
           </font>
          </property>
          <property name="styleSheet">
           <string notr="true">QGroupBox {
-	font-weight: semi-bold;
+	font-weight: 600;
 	font-size: 12pt;
-	color: #000000;
+	color: palette(window-text);
 }</string>
          </property>
          <property name="title">
@@ -183,9 +183,9 @@
         <widget class="QGroupBox" name="groupBoxNoiseMean">
          <property name="styleSheet">
           <string notr="true">QGroupBox {
-	font-weight: semi-bold;
+	font-weight: 600;
 	font-size: 12pt;
-	color: #000000;
+	color: palette(window-text);
 }</string>
          </property>
          <property name="title">
@@ -245,9 +245,9 @@
         <widget class="QGroupBox" name="groupBoxGreyscale">
          <property name="styleSheet">
           <string notr="true">QGroupBox {
-	font-weight: semi-bold;
+	font-weight: 600;
 	font-size: 12pt;
-	color: #000000;
+	color: palette(window-text);
 }</string>
          </property>
          <property name="title">
