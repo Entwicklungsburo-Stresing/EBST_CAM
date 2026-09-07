@@ -18,5 +18,6 @@ public:
 
 private:
 	GammaSettings m_gamma;
+	std::array<uchar, 65536> m_lookuptable{};
 };
 
