@@ -643,7 +643,12 @@ void MainWindow::on_actionDump_board_registers_triggered()
 
 void MainWindow::loadCameraData()
 {
-    if (ui->radioButtonRawData->isChecked())
+	bool rawData = ui->radioButtonRawData->isChecked();
+	ui->radioButtonLiveViewOffNewestSample->setEnabled(rawData);
+	if (!rawData && ui->radioButtonLiveViewOffNewestSample->isChecked())
+		ui->radioButtonLiveViewFixedSample->setChecked(true);
+	
+	if (ui->radioButtonRawData->isChecked())
     {
         ui->horizontalSliderSample->setEnabled(true);
         ui->spinBoxSample->setEnabled(true);
