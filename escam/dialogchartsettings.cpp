@@ -34,6 +34,7 @@ DialogChartSettings::DialogChartSettings(QWidget* parent)
 	loadSettings();
 
 	setFirstLastSampleSpinBoxRange();
+	loadSettings();
 	connect(mainWindow, &MainWindow::nosChanged, this, &DialogChartSettings::setFirstLastSampleSpinBoxRange);
 }
 
@@ -189,6 +190,19 @@ void DialogChartSettings::on_pushButtonDefault_pressed()
 {
 	mainWindow->ui->chartView->setDefaultAxes();
 	on_rubberband_valueChanged();
+
+
+	ui.spinBoxNoiseMeanFirstSample->setValue(settingNoiseMeanFirstSampleDefault);
+	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toInt();
+	qDebug() << nos;
+	uint32_t lastSample = settingNoiseMeanLastSampleDefault > (nos - 1) ? settingNoiseMeanLastSampleDefault : (nos - 1);
+	ui.spinBoxNoiseMeanLastSample->setValue(lastSample);
+	
+	ui.spinBoxGreyscaleBoard->setValue(settingGreyscaleBoardDefault);
+	ui.spinBoxGreyscaleCamera->setValue(settingGreyscaleCameraDefault);
+	ui.spinBoxGreyscaleGammaBlack->setValue(settingGreyscaleGammaBlackDefault);
+	ui.spinBoxGreyscaleGammaWhite->setValue(settingGreyscaleGammaWhiteDefault);
+	
 	return;
 }
 
