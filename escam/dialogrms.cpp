@@ -55,7 +55,7 @@ void DialogRMS::updateRMS()
 	QString smwf, strms;
 
 	//calculate trms
-	mainWindow->lsc.calcTRMS(drvno, firstSample, lastSample, pixel, block, campos, &mwf, &trms);
+	mainWindow->lsc.calcTRMS(drvno, firstSample, lastSample, block, pixel, campos, &mwf, &trms);
 	//convert the numbers to strings
 	smwf = QString::number(mwf);
 	strms = QString::number(trms);
