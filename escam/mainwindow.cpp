@@ -1480,7 +1480,7 @@ std::vector<double> MainWindow::calcCameraData(const CameraIterationData& meta, 
                 double mwf = 0.0, trms = 0.0;
 				uint32_t firstSample = settings.value(settingNoiseMeanFirstSamplePath, settingNoiseMeanFirstSampleDefault).toInt();
 				uint32_t lastSample = settings.value(settingNoiseMeanLastSamplePath, settingNoiseMeanLastSampleDefault).toInt();
-				uint32_t block = ui->horizontalSliderBlock->value();
+				uint32_t block = ui->horizontalSliderBlock->value() - 1;
                 lsc.calcTRMS(drvno, firstSample, lastSample, block, px, cam, &mwf, &trms);
                 data[dataOffset + px] = (mode == CameraDataMode::Noise) ? trms : mwf;
             }
