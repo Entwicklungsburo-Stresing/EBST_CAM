@@ -648,41 +648,30 @@ void MainWindow::loadCameraData()
 	if (!rawData && ui->radioButtonLiveViewOffNewestSample->isChecked())
 		ui->radioButtonLiveViewFixedSample->setChecked(true);
 	
+	updateSampleControlsEnabled();
+	
 	if (ui->radioButtonRawData->isChecked())
     {
-        ui->horizontalSliderSample->setEnabled(true);
-        ui->spinBoxSample->setEnabled(true);
-        ui->labelSample->setEnabled(true);
 		ui->chartView->hideGreyscale();
         loadCameraDataRaw();
     }
 
     if (ui->radioButtonNoise->isChecked())
     {
-        ui->horizontalSliderSample->setEnabled(false);
-        ui->spinBoxSample->setEnabled(false);
-        ui->labelSample->setEnabled(false);
 		ui->chartView->hideGreyscale();
         loadCameraDataNoise();
     }
 
     if (ui->radioButtonMean->isChecked())
     {
-        ui->horizontalSliderSample->setEnabled(false);
-        ui->spinBoxSample->setEnabled(false);
-        ui->labelSample->setEnabled(false);
 		ui->chartView->hideGreyscale();
         loadCameraDataMean();
     }
 
     if (ui->radioButtonGreyscale->isChecked())
     {
-        ui->horizontalSliderSample->setEnabled(false);
-        ui->spinBoxSample->setEnabled(false);
-        ui->labelSample->setEnabled(false);
-        loadCameraDataGreyscale();
+		loadCameraDataGreyscale();
     }
-
 	return;
 }
 
@@ -729,9 +718,8 @@ void MainWindow::on_measureDone()
 	liveViewTimer->stop();
 	//enable controls
 	ui->spinBoxBlock->setEnabled(true);
-	ui->spinBoxSample->setEnabled(true);
 	ui->horizontalSliderBlock->setEnabled(true);
-	ui->horizontalSliderSample->setEnabled(true);
+	updateSampleControlsEnabled();
 	ui->actionAxes->setEnabled(true);
 	return;
 }
@@ -1203,17 +1191,15 @@ void MainWindow::adjustLiveView()
 		case 0:
 			//enable controls
 			ui->spinBoxBlock->setEnabled(true);
-			ui->spinBoxSample->setEnabled(true);
 			ui->horizontalSliderBlock->setEnabled(true);
-			ui->horizontalSliderSample->setEnabled(true);
+			updateSampleControlsEnabled();
 			liveViewTimer->stop();
 			break;
 		case 1:
 			//disable only block slider
 			ui->spinBoxBlock->setEnabled(false);
-			ui->spinBoxSample->setEnabled(true);
 			ui->horizontalSliderBlock->setEnabled(false);
-			ui->horizontalSliderSample->setEnabled(true);
+			updateSampleControlsEnabled();
 			liveViewTimer->start(100);
 			break;
 		case 2:
@@ -1539,5 +1525,13 @@ void MainWindow::loadCameraDataGreyscale()
 	ui->chartView->setGreyscaleData(data.data(), static_cast<int>(pixel), static_cast<int>(nos));
 
     return;
+}
+
+void MainWindow::updateSampleControlsEnabled()
+{
+	bool rawData = ui->radioButtonRawData->isChecked();
+	ui->horizontalSliderSample->setEnabled(rawData);
+	ui->spinBoxSample->setEnabled(rawData);
+	ui->labelSample->setEnabled(rawData);
 }
 

@@ -68,6 +68,7 @@ private:
     void loadCameraDataNoise();
     void loadCameraDataMean();
     void loadCameraDataGreyscale();
+	void updateSampleControlsEnabled();
     
     
 private slots:
