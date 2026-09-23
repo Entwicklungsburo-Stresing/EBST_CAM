@@ -246,12 +246,14 @@ void DialogChartSettings::lastEnabledCameraCheck()
 void DialogChartSettings::on_spinBoxNoiseMeanFirstSample_valueChanged(int value)
 {
 	settings.setValue(settingNoiseMeanFirstSamplePath, value);
+	mainWindow->loadCameraData();
 	return;
 }
 
 void DialogChartSettings::on_spinBoxNoiseMeanLastSample_valueChanged(int value)
 {
 	settings.setValue(settingNoiseMeanLastSamplePath, value);
+	mainWindow->loadCameraData();
 	return;
 }
 
