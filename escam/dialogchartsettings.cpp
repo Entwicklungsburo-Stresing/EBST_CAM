@@ -314,8 +314,8 @@ void DialogChartSettings::loadNoiseMeanSettings()
 void DialogChartSettings::setFirstLastSampleSpinBoxRange()
 {
 	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
-	ui.spinBoxNoiseMeanFirstSample->setMaximum(nos - 2);
-	ui.spinBoxNoiseMeanLastSample->setMaximum(nos - 1);
+	ui.spinBoxNoiseMeanFirstSample->setMaximum(nos - 1);
+	ui.spinBoxNoiseMeanLastSample->setMaximum(nos);
 	return;
 }
 

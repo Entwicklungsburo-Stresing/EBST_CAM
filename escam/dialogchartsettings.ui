@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>342</width>
-    <height>354</height>
+    <width>419</width>
+    <height>410</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -35,12 +35,25 @@
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>0</y>
-        <width>308</width>
-        <height>480</height>
+        <y>-134</y>
+        <width>385</width>
+        <height>492</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_2">
+       <item>
+        <spacer name="verticalSpacer_2">
+         <property name="orientation">
+          <enum>Qt::Orientation::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
        <item>
         <widget class="QGroupBox" name="groupBoxGeneral">
          <property name="font">
@@ -193,7 +206,11 @@
          </property>
          <layout class="QGridLayout" name="gridLayout_3" rowstretch="0,0,0" columnstretch="1,2,30,1" columnminimumwidth="0,0,0,0">
           <item row="2" column="2">
-           <widget class="QSpinBox" name="spinBoxNoiseMeanLastSample"/>
+           <widget class="QSpinBox" name="spinBoxNoiseMeanLastSample">
+            <property name="minimum">
+             <number>2</number>
+            </property>
+           </widget>
           </item>
           <item row="2" column="1">
            <widget class="QLabel" name="labelNoiseMeanLastSample">
@@ -236,7 +253,11 @@
            </widget>
           </item>
           <item row="0" column="2">
-           <widget class="QSpinBox" name="spinBoxNoiseMeanFirstSample"/>
+           <widget class="QSpinBox" name="spinBoxNoiseMeanFirstSample">
+            <property name="minimum">
+             <number>1</number>
+            </property>
+           </widget>
           </item>
          </layout>
         </widget>
@@ -330,6 +351,19 @@
           </item>
          </layout>
         </widget>
+       </item>
+       <item>
+        <spacer name="verticalSpacer">
+         <property name="orientation">
+          <enum>Qt::Orientation::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+        </spacer>
        </item>
       </layout>
      </widget>
