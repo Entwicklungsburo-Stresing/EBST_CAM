@@ -50,10 +50,11 @@ MainWindow::MainWindow(QWidget* parent)
 	connect(ui->radioButtonLiveViewFixedSample, &QRadioButton::toggled, this, &MainWindow::adjustLiveView);
 	connect(ui->radioButtonLiveViewOff, &QRadioButton::toggled, this, &MainWindow::adjustLiveView);
 	connect(ui->radioButtonLiveViewOffNewestSample, &QRadioButton::toggled, this, &MainWindow::adjustLiveView);
-    connect(ui->radioButtonRawData, &QRadioButton::toggled, this, &MainWindow::loadCameraData);
-    connect(ui->radioButtonNoise, &QRadioButton::toggled, this, &MainWindow::loadCameraData);
-    connect(ui->radioButtonMean, &QRadioButton::toggled, this, &MainWindow::loadCameraData);
-    connect(ui->radioButtonGreyscale, &QRadioButton::toggled, this, &MainWindow::loadCameraData);
+	// Lamdba stops loadCameraData call when disabling
+	connect(ui->radioButtonRawData, &QRadioButton::toggled, this, [this](bool checked) { if (checked) &MainWindow::loadCameraData; });
+    connect(ui->radioButtonNoise, &QRadioButton::toggled, this, [this](bool checked) { if (checked) &MainWindow::loadCameraData; });
+    connect(ui->radioButtonMean, &QRadioButton::toggled, this, [this](bool checked) { if (checked) &MainWindow::loadCameraData; });
+    connect(ui->radioButtonGreyscale, &QRadioButton::toggled, this, [this](bool checked) { if (checked) &MainWindow::loadCameraData; });
 
 	es_status_codes status = lsc.initDriver();
 	if (status != es_no_error)
