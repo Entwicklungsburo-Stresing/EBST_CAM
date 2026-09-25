@@ -39,6 +39,6 @@ private slots:
 	void on_spinBoxBoard_valueChanged(int index);
 	void on_spinBox_pixel_valueChanged();
 	void on_spinBox_block_valueChanged();
-	void updateSampleSize();
+	void updateSampleBlockLimits();
 
 };

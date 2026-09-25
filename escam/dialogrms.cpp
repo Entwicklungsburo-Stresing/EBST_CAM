@@ -20,21 +20,19 @@ DialogRMS::DialogRMS(QWidget* parent) :
 	connect(ui->spinBox_lastsample, qOverload<int>(&QSpinBox::valueChanged), this, &DialogRMS::updateRMS);
 	connect(ui->spinBox_pixel, qOverload<int>(&QSpinBox::valueChanged), this, &DialogRMS::updateRMS);
 	connect(ui->spinBox_block, qOverload<int>(&QSpinBox::valueChanged), this, &DialogRMS::updateRMS);
-	connect(mainWindow->ui->spinBoxSample, qOverload<int>(&QSpinBox::valueChanged), this, &DialogRMS::updateSampleSize);
+	connect(mainWindow, &MainWindow::nosChanged, this, &DialogRMS::updateSampleBlockLimits);
 
 	settings.beginGroup("board" + QString::number(ui->spinBoxBoard->value()));
 	int firstSample = settings.value(settingRMSFirstSamplePath, settingRMSFirstSampleDefault).toInt();
 	int lastSample = settings.value(settingRMSLastSamplePath, settingRMSLastSampleDefault).toInt();
 	int pixel = settings.value(settingRMSPixelPath, settingRMSPixelDefault).toInt();
 	int block = settings.value(settingRMSBlockPath, settingRMSBlockDefault).toInt();
-	int nob = settings.value(settingNobPath, settingNobDefault).toInt();
 	settings.endGroup();
-	ui->spinBox_firstsample->setValue(firstSample);
+	updateSampleBlockLimits();
 	ui->spinBox_lastsample->setValue(lastSample);
+	ui->spinBox_firstsample->setValue(firstSample);
 	ui->spinBox_pixel->setValue(pixel);
-	ui->spinBox_block->setMaximum(nob - 1);
 	ui->spinBox_block->setValue(block);
-	updateSampleSize();
 }
 
 DialogRMS::~DialogRMS()
@@ -50,7 +48,7 @@ void DialogRMS::updateRMS()
 	uint32_t pixel = ui->spinBox_pixel->value();
 	uint32_t campos = ui->spinBoxCampos->value();
 	uint32_t drvno = ui->spinBoxBoard->value();
-	uint32_t block = ui->spinBox_block->value();
+	uint32_t block = ui->spinBox_block->value() - 1;
 	double mwf, trms;
 	QString smwf, strms;
 
@@ -85,6 +83,7 @@ void DialogRMS::initDialogRMS()
 
 void DialogRMS::on_spinBox_firstsample_valueChanged()
 {
+	ui->spinBox_lastsample->setMinimum(ui->spinBox_firstsample->value() + 1);
 	settings.beginGroup("board" + QString::number(ui->spinBoxBoard->value()));
 	settings.setValue(settingRMSFirstSamplePath, ui->spinBox_firstsample->value());
 	settings.endGroup();
@@ -93,6 +92,7 @@ void DialogRMS::on_spinBox_firstsample_valueChanged()
 
 void DialogRMS::on_spinBox_lastsample_valueChanged()
 {
+	ui->spinBox_firstsample->setMaximum(ui->spinBox_lastsample->value() - 1);
 	settings.beginGroup("board" + QString::number(ui->spinBoxBoard->value()));
 	settings.setValue(settingRMSLastSamplePath, ui->spinBox_lastsample->value());
 	settings.endGroup();
@@ -110,7 +110,7 @@ void DialogRMS::on_spinBox_pixel_valueChanged()
 void DialogRMS::on_spinBox_block_valueChanged()
 {
 	settings.beginGroup("board" + QString::number(ui->spinBoxBoard->value()));
-	settings.setValue(settingRMSBlockPath, ui->spinBoxBoard->value());
+	settings.setValue(settingRMSBlockPath, ui->spinBox_block->value());
 	settings.endGroup();
 }
 
@@ -120,7 +120,6 @@ void DialogRMS::on_spinBoxBoard_valueChanged(int index)
 	int camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
 	int pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
 	settings.endGroup();
-	int nos = settings.value(settingNosPath, settingNosDefault).toDouble();
 	// set camcnt limit to UI
 	if (camcnt > 0)
 		ui->spinBoxCampos->setMaximum(camcnt - 1);
@@ -131,17 +130,16 @@ void DialogRMS::on_spinBoxBoard_valueChanged(int index)
 	else
 		ui->spinBoxCampos->setDisabled(false);
 	ui->spinBox_pixel->setMaximum(pixel - 1);
-	ui->spinBox_lastsample->setMaximum(nos);
-	ui->spinBox_firstsample->setMaximum(nos - 1);
+	updateSampleBlockLimits();
 	return;
 }
 
-void DialogRMS::updateSampleSize()
+void DialogRMS::updateSampleBlockLimits()
 {
-	int nos = settings.value(settingNosPath, settingNosDefault).toDouble();
+	int nos = settings.value(settingNosPath, settingNosDefault).toInt();
 	ui->spinBox_lastsample->setMaximum(nos);
-	ui->spinBox_firstsample->setMaximum(nos - 1);
-	if (ui->spinBox_lastsample->value() > nos)
-		ui->spinBox_lastsample->setValue(nos);
+	ui->spinBox_firstsample->setMaximum(ui->spinBox_lastsample->value() - 1);
+	int nob = settings.value(settingNobPath, settingNobDefault).toInt();
+	ui->spinBox_block->setMaximum(nob);
 	return;
 }
