@@ -28,7 +28,7 @@ QImage GreyscaleRenderer::render(const uint16_t* data, int width, int height) co
 		const uint16_t* srcLine = data + static_cast<size_t>(y) * width;
 		for (int x = 0; x < width; ++x)
 		{
-			line[x] = m_lookuptable[x];
+			line[x] = m_lookuptable[srcLine[x]];
 		}
 	}
 
