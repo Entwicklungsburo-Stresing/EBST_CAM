@@ -267,7 +267,7 @@ void DialogChartSettings::on_spinBoxGreyscaleBoard_valueChanged(int value)
 void DialogChartSettings::on_spinBoxGreyscaleCamera_valueChanged(int value)
 {
 	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
-	settings.beginGroup("board" + drvno);
+	settings.beginGroup("board" + QString::number(drvno));
 	settings.setValue(settingGreyscaleCameraPath, value);
 	settings.endGroup();
 	return;
@@ -276,7 +276,7 @@ void DialogChartSettings::on_spinBoxGreyscaleCamera_valueChanged(int value)
 void DialogChartSettings::on_spinBoxGreyscaleGammaBlack_valueChanged(int value)
 {
 	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
-	settings.beginGroup("board" + drvno);
+	settings.beginGroup("board" + QString::number(drvno));
 	settings.setValue(settingGreyscaleGammaBlackPath, value);
 	settings.endGroup();
 
@@ -288,7 +288,7 @@ void DialogChartSettings::on_spinBoxGreyscaleGammaBlack_valueChanged(int value)
 void DialogChartSettings::on_spinBoxGreyscaleGammaWhite_valueChanged(int value)
 {
 	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
-	settings.beginGroup("board" + drvno);
+	settings.beginGroup("board" + QString::number(drvno));
 	settings.setValue(settingGreyscaleGammaWhitePath, value);
 	settings.endGroup();
 
@@ -330,10 +330,8 @@ void DialogChartSettings::setFirstLastSampleSpinBoxRange()
 
 void DialogChartSettings::loadGreyscaleSettings()
 {	
-	
-	
 	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
-	settings.beginGroup("board" + drvno);
+	settings.beginGroup("board" + QString::number(drvno));
 	uint32_t cam = settings.value(settingGreyscaleCameraPath, settingGreyscaleCameraDefault).toInt();
 	uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
 	uint32_t gammaBlack = settings.value(settingGreyscaleGammaBlackPath, settingGreyscaleGammaBlackDefault).toInt();
@@ -343,7 +341,7 @@ void DialogChartSettings::loadGreyscaleSettings()
 	if (cam > camcnt)
 	{
 		cam = settingGreyscaleCameraDefault;
-		settings.beginGroup("board" + drvno);
+		settings.beginGroup("board" + QString::number(drvno));
 		settings.setValue(settingGreyscaleCameraPath, cam);
 		settings.endGroup();
 	}
