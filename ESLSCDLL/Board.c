@@ -2637,7 +2637,11 @@ es_status_codes CalcTrms(uint32_t drvno, uint32_t firstSample, uint32_t lastSamp
 	{
 		uint64_t TRMSpix_of_current_scan = 0;
 		es_status_codes status = GetIndexOfPixel(drvno, (uint16_t)TRMS_pixel, scan + firstSample, block, CAMpos, &TRMSpix_of_current_scan);
-		if (status != es_no_error) return status;
+		if (status != es_no_error)
+		{
+			free(TRMS_pixels);
+			return status;
+		}
 		TRMS_pixels[scan] = userBuffer[drvno][TRMSpix_of_current_scan];
 	}
 	//RMS analysis
