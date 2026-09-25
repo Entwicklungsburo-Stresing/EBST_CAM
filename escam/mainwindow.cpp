@@ -1454,6 +1454,9 @@ std::vector<double> MainWindow::calcCameraData(const CameraIterationData& meta, 
     for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
     {
         if (!((board_sel >> drvno) & 1)) continue;
+		uint32_t firstSample = settings.value(settingNoiseMeanFirstSamplePath, settingNoiseMeanFirstSampleDefault).toInt() - 1;
+		uint32_t lastSample = settings.value(settingNoiseMeanLastSamplePath, settingNoiseMeanLastSampleDefault).toInt() - 1;
+		uint32_t block = ui->horizontalSliderBlock->value() - 1;
         settings.beginGroup("board" + QString::number(drvno));
         uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
         if (camcnt == 0) camcnt = 1;
@@ -1465,9 +1468,6 @@ std::vector<double> MainWindow::calcCameraData(const CameraIterationData& meta, 
             for (uint32_t px = 0; px < pixel; px++)
             {
                 double mwf = 0.0, trms = 0.0;
-				uint32_t firstSample = settings.value(settingNoiseMeanFirstSamplePath, settingNoiseMeanFirstSampleDefault).toInt() - 1;
-				uint32_t lastSample = settings.value(settingNoiseMeanLastSamplePath, settingNoiseMeanLastSampleDefault).toInt() - 1;
-				uint32_t block = ui->horizontalSliderBlock->value() - 1;
                 lsc.calcTRMS(drvno, firstSample, lastSample, block, px, cam, &mwf, &trms);
                 data[dataOffset + px] = (mode == CameraDataMode::Noise) ? trms : mwf;
             }
@@ -1512,7 +1512,7 @@ void MainWindow::loadCameraDataGreyscale()
 
 	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
 
-	settings.beginGroup("board" + drvno);
+	settings.beginGroup("board" + QString::number(drvno));
 	uint32_t cam = settings.value(settingGreyscaleCameraPath, settingGreyscaleBoardDefault).toInt();
 	uint32_t pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
 	settings.endGroup();
