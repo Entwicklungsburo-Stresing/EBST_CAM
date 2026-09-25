@@ -2629,7 +2629,7 @@ es_status_codes CalcTrms(uint32_t drvno, uint32_t firstSample, uint32_t lastSamp
 		*trms = -1;
 		return es_parameter_out_of_range;
 	}
-	uint32_t samples = lastSample - firstSample;
+	uint32_t samples = lastSample - firstSample + 1;
 	uint16_t* TRMS_pixels = calloc(samples, sizeof(uint16_t));
 	if (!TRMS_pixels) return es_allocating_memory_failed;
 	//storing the values of one pixel for the RMS analysis
@@ -2653,31 +2653,31 @@ es_status_codes CalcTrms(uint32_t drvno, uint32_t firstSample, uint32_t lastSamp
 /**
  * @brief Calculate mean and rms
  * 
- * @param[in] nos Sample size of this calculation
+ * @param[in] sampleCount Sample size of this calculation
  * @param[in] TRMSVals Data array for this calculation
  * @param[out] mwf mean value
  * @param[out] trms rms value
  */
-void GetRmsVal(uint32_t nos, uint16_t* TRMSVals, double* mwf, double* trms)
+void GetRmsVal(uint32_t sampleCount, uint16_t* TRMSVals, double* mwf, double* trms)
 {
-	*trms = 0.0;
 	*mwf = 0.0;
-	double sumvar = 0.0;
+	*trms = 0.0;
+	if (sampleCount < 2) return;
 
-	for (uint32_t i = 0; i < nos; i++)
-	{//get mean val
-		*mwf += TRMSVals[i];
+	double sum = 0.0;
+	for (uint32_t i = 0; i < sampleCount; i++)
+		sum += TRMSVals[i];
+	double mean = sum / sampleCount;
+
+	double sumSquareDeviation = 0.0;
+	for (uint32_t i = 0; i < sampleCount; i++)
+	{
+		double deviation = TRMSVals[i] - mean;
+		sumSquareDeviation += deviation * deviation;
 	}
-	*mwf /= nos;
-	for (uint32_t i = 0; i < nos; i++)
-	{// get variance
-		*trms = TRMSVals[i];
-		*trms = *trms - *mwf;
-		*trms *= *trms;
-		sumvar += *trms;
-	}
-	*trms = sumvar / (nos + 1);
-	*trms = sqrt(*trms);
+
+	*mwf = mean;
+	*trms = sqrt(sumSquareDeviation / (sampleCount - 1));
 	return;
 }
 
