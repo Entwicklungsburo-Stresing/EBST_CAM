@@ -31,7 +31,6 @@ DialogChartSettings::DialogChartSettings(QWidget* parent)
 
 	mainWindow->lsc.numberOfBoards > 1 ? ui.spinBoxGreyscaleBoard->setMaximum(mainWindow->lsc.numberOfBoards - 1) : ui.spinBoxGreyscaleBoard->setEnabled(false);
 
-	setFirstLastSampleSpinBoxRange();
 	loadSettings();
 	connect(mainWindow, &MainWindow::nosChanged, this, &DialogChartSettings::setFirstLastSampleSpinBoxRange);
 }
@@ -189,12 +188,9 @@ void DialogChartSettings::on_pushButtonDefault_pressed()
 	mainWindow->ui->chartView->setDefaultAxes();
 	on_rubberband_valueChanged();
 
-
 	ui.spinBoxNoiseMeanFirstSample->setValue(settingNoiseMeanFirstSampleDefault);
 	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toInt();
-	qDebug() << nos;
-	uint32_t lastSample = settingNoiseMeanLastSampleDefault > (nos - 1) ? settingNoiseMeanLastSampleDefault : (nos - 1);
-	ui.spinBoxNoiseMeanLastSample->setValue(lastSample);
+	ui.spinBoxNoiseMeanLastSample->setValue(std::min<uint32_t>(settingNoiseMeanLastSampleDefault, nos));
 	
 	ui.spinBoxGreyscaleBoard->setValue(settingGreyscaleBoardDefault);
 	ui.spinBoxGreyscaleCamera->setValue(settingGreyscaleCameraDefault);
@@ -245,15 +241,19 @@ void DialogChartSettings::lastEnabledCameraCheck()
 
 void DialogChartSettings::on_spinBoxNoiseMeanFirstSample_valueChanged(int value)
 {
+	ui.spinBoxNoiseMeanLastSample->setMinimum(value + 1);
 	settings.setValue(settingNoiseMeanFirstSamplePath, value);
-	mainWindow->loadCameraData();
+	if (mainWindow->ui->radioButtonNoise->isChecked() || mainWindow->ui->radioButtonMean->isChecked())
+		mainWindow->loadCameraData();
 	return;
 }
 
 void DialogChartSettings::on_spinBoxNoiseMeanLastSample_valueChanged(int value)
 {
+	ui.spinBoxNoiseMeanFirstSample->setMaximum(value - 1);
 	settings.setValue(settingNoiseMeanLastSamplePath, value);
-	mainWindow->loadCameraData();
+	if (mainWindow->ui->radioButtonNoise->isChecked() || mainWindow->ui->radioButtonMean->isChecked())
+		mainWindow->loadCameraData();
 	return;
 }
 
@@ -299,14 +299,21 @@ void DialogChartSettings::on_spinBoxGreyscaleGammaWhite_valueChanged(int value)
 
 void DialogChartSettings::loadNoiseMeanSettings()
 {
+	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toInt();
 	uint32_t firstSample = settings.value(settingNoiseMeanFirstSamplePath, settingNoiseMeanFirstSampleDefault).toInt();
 	uint32_t lastSample = settings.value(settingNoiseMeanLastSamplePath, settingNoiseMeanLastSampleDefault).toInt();
 
 	ui.spinBoxNoiseMeanFirstSample->blockSignals(true);
 	ui.spinBoxNoiseMeanLastSample->blockSignals(true);
 
+	ui.spinBoxNoiseMeanFirstSample->setRange(1, nos - 1);
+	ui.spinBoxNoiseMeanLastSample->setRange(2, nos);
+
 	ui.spinBoxNoiseMeanFirstSample->setValue(firstSample);
 	ui.spinBoxNoiseMeanLastSample->setValue(lastSample);
+
+	ui.spinBoxNoiseMeanLastSample->setMinimum(ui.spinBoxNoiseMeanFirstSample->value() + 1);
+	ui.spinBoxNoiseMeanFirstSample->setMaximum(ui.spinBoxNoiseMeanLastSample->value() - 1);
 
 	ui.spinBoxNoiseMeanFirstSample->blockSignals(false);
 	ui.spinBoxNoiseMeanLastSample->blockSignals(false);
@@ -316,8 +323,8 @@ void DialogChartSettings::loadNoiseMeanSettings()
 void DialogChartSettings::setFirstLastSampleSpinBoxRange()
 {
 	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
-	ui.spinBoxNoiseMeanFirstSample->setMaximum(nos - 1);
 	ui.spinBoxNoiseMeanLastSample->setMaximum(nos);
+	ui.spinBoxNoiseMeanFirstSample->setMaximum(ui.spinBoxNoiseMeanLastSample->value() - 1);
 	return;
 }
 

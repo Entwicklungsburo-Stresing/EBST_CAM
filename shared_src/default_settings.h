@@ -109,7 +109,7 @@
 #define settingRMSFirstSampleDefault				10
 #define settingRMSLastSampleDefault					100
 #define settingRMSPixelDefault						20
-#define settingRMSBlockDefault						0
+#define settingRMSBlockDefault						1
 #define settingFanControlFanStateDefault			1
 #define settingIoctrlDelayIn1nsDefault				0
 #define settingIoctrlWidthIn1nsDefault				3200
@@ -131,8 +131,8 @@
 #define settingServoSeqDelayDefault					0
 #define settingServoSeqOffsetDefault				0
 #define settingServoResetModeDefault				0
-#define settingNoiseMeanFirstSampleDefault			0
-#define settingNoiseMeanLastSampleDefault			999
+#define settingNoiseMeanFirstSampleDefault			1
+#define settingNoiseMeanLastSampleDefault			1000
 #define settingGreyscaleBoardDefault				0
 #define settingGreyscaleCameraDefault				0
 #define settingGreyscaleGammaWhiteDefault           65535
