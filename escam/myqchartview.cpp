@@ -355,6 +355,7 @@ void MyQChartView::resizeEvent(QResizeEvent* event)
 
 void MyQChartView::hideGreyscale()
 {
+	if (!m_greyscaleVisible) return;
 	if (this->chart()->axes().size() < 2) return;
 	m_greyscaleItem->setVisible(false);
 	m_greyscaleVisible = false;
