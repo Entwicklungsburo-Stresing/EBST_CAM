@@ -53,6 +53,7 @@ SOURCES += \
     dialogservo.cpp \
     dialogfancontrol.cpp \
     dialogreferencemeasurement.cpp \
+    greyscalerenderer.cpp \
     lsc.cpp \
     lsc-gui.cpp \
     mainwindow.cpp \
@@ -113,6 +114,7 @@ HEADERS += \
     dialogservo.h \
     dialogfancontrol.h \
     dialogreferencemeasurement.h \
+    greyscalerenderer.h \
     lsc.h \
     lsc-gui.h \
     mainwindow.h \
