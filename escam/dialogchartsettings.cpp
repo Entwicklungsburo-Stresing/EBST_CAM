@@ -347,15 +347,17 @@ void DialogChartSettings::loadGreyscaleSettings()
 	uint32_t gammaWhite = settings.value(settingGreyscaleGammaWhitePath, settingGreyscaleGammaWhiteDefault).toInt();
 	settings.endGroup();
 
-	if (cam > camcnt)
+	if (camcnt == 0) camcnt = 1;
+	if (cam >= camcnt)
 	{
 		cam = settingGreyscaleCameraDefault;
 		settings.beginGroup("board" + QString::number(drvno));
 		settings.setValue(settingGreyscaleCameraPath, cam);
 		settings.endGroup();
 	}
-	if (camcnt == 0) camcnt = 1;
-	camcnt > 1 ? ui.spinBoxGreyscaleCamera->setMaximum(camcnt - 1) : ui.spinBoxGreyscaleCamera->setEnabled(false);
+	ui.spinBoxGreyscaleCamera->setMaximum(camcnt - 1);
+	ui.spinBoxGreyscaleCamera->setEnabled(camcnt > 1);
+	ui.labelGreyscaleCamera->setEnabled(camcnt > 1);
 
 	ui.spinBoxGreyscaleBoard->blockSignals(true);
 	ui.spinBoxGreyscaleCamera->blockSignals(true);
