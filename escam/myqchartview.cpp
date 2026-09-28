@@ -305,12 +305,15 @@ void MyQChartView::setChartData(const double* chartData, const uint32_t* length,
 
 void MyQChartView::setGreyscaleData(const uint16_t* data, int pixelWidth, int lineHeight)
 {
-	if (this->chart()->axes().size() < 2) return;
+	QList<QAbstractAxis*> axes = chart()->axes();
+	if (axes.size() < 2) return;
 	if (!m_greyscaleVisible) {
+		m_savedAxes = { curr_xmin, curr_xmax, curr_ymin, curr_ymax };
 		for (QAbstractSeries* series : chart()->series()) {
 			series->setVisible(false);
 		}
 	}
+
 	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
 	settings.beginGroup("board" + QString::number(drvno));
 	uint16_t gammaWhite = settings.value(settingGreyscaleGammaWhitePath, settingGreyscaleGammaWhiteDefault).toUInt();
@@ -325,8 +328,13 @@ void MyQChartView::setGreyscaleData(const uint16_t* data, int pixelWidth, int li
 	m_greyscaleItem->setVisible(true);
 	m_greyscaleVisible = true;
 
-	curr_ymax = calculateYAxisMax();
-	this->chart()->axisY()->setMax(lineHeight - 1);
+	curr_xmin = 0;
+	curr_xmax = pixelWidth - 1;
+	curr_ymin = 0;
+	curr_ymax = lineHeight - 1;
+	static_cast<QValueAxis*>(axes[0])->setRange(curr_xmin, curr_xmax);
+	static_cast<QValueAxis*>(axes[1])->setRange(curr_ymin, curr_ymax);
+	emit axesChanged();
 
 	updateGreyscaleGeometry();
 
@@ -356,14 +364,18 @@ void MyQChartView::resizeEvent(QResizeEvent* event)
 void MyQChartView::hideGreyscale()
 {
 	if (!m_greyscaleVisible) return;
-	if (this->chart()->axes().size() < 2) return;
+	QList<QAbstractAxis*> axes = chart()->axes();
+	if (axes.size() < 2) return;
 	m_greyscaleItem->setVisible(false);
 	m_greyscaleVisible = false;
 
-	curr_ymax = calculateYAxisMax();
-	curr_ymin = 0;
-	this->chart()->axisY()->setMax(curr_ymax);
-	this->chart()->axisY()->setMin(curr_ymin);
+	curr_xmin = m_savedAxes.xmin;
+	curr_xmax = m_savedAxes.xmax;
+	curr_ymin = m_savedAxes.ymin;
+	curr_ymax = qMin(m_savedAxes.ymax, calculateYAxisMax());
+	static_cast<QValueAxis*>(axes[0])->setRange(curr_xmin, curr_xmax);
+	static_cast<QValueAxis*>(axes[1])->setRange(curr_ymin, curr_ymax);
+	emit axesChanged();
 
 	for (QAbstractSeries* series : this->chart()->series()) {
 		series->setVisible(true);

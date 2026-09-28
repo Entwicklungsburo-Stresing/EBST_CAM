@@ -36,6 +36,7 @@ public slots:
 	void updateLabelMouseCoordinates(QPoint mousePos);
 signals:
 	void rubberBandChanged();
+	void axesChanged();
 protected:
 	void mouseReleaseEvent(QMouseEvent* event) override;
 	void mouseMoveEvent(QMouseEvent* event) override;
@@ -51,5 +52,6 @@ private:
 	qsizetype countPointsInRect();
 	void updateGreyscaleGeometry();
 	qreal calculateYAxisMax();
-	
+	struct AxesRange { qreal xmin, xmax, ymin, ymax; };
+	AxesRange m_savedAxes{};
 };

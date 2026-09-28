@@ -1289,6 +1289,7 @@ void MainWindow::on_actionChartSettings_triggered()
 {
 	DialogChartSettings* dialog = new DialogChartSettings(this);
 	connect(ui->chartView, &MyQChartView::rubberBandChanged, dialog, &DialogChartSettings::on_rubberband_valueChanged);
+	connect(ui->chartView, &MyQChartView::axesChanged, dialog, &DialogChartSettings::on_rubberband_valueChanged);
 	connect(dialog, &DialogChartSettings::spinBoxAxes_valueChanged, ui->chartView, &MyQChartView::on_axes_changed);
 	dialog->setAttribute(Qt::WA_DeleteOnClose);
 	dialog->show();
