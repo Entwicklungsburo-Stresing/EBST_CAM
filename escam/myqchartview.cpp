@@ -312,6 +312,7 @@ void MyQChartView::setGreyscaleData(const uint16_t* data, int pixelWidth, int li
 		for (QAbstractSeries* series : chart()->series()) {
 			series->setVisible(false);
 		}
+		setRubberBand(QChartView::NoRubberBand);
 	}
 
 	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
@@ -368,6 +369,8 @@ void MyQChartView::hideGreyscale()
 	if (axes.size() < 2) return;
 	m_greyscaleItem->setVisible(false);
 	m_greyscaleVisible = false;
+
+	setRubberBand(QChartView::RectangleRubberBand);
 
 	curr_xmin = m_savedAxes.xmin;
 	curr_xmax = m_savedAxes.xmax;

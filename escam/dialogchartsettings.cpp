@@ -33,6 +33,8 @@ DialogChartSettings::DialogChartSettings(QWidget* parent)
 
 	loadSettings();
 	connect(mainWindow, &MainWindow::nosChanged, this, &DialogChartSettings::setFirstLastSampleSpinBoxRange);
+	connect(mainWindow->ui->radioButtonGreyscale, &QRadioButton::toggled, this, &DialogChartSettings::updateControlsForDataMode);
+	updateControlsForDataMode();
 }
 
 DialogChartSettings::~DialogChartSettings()
@@ -40,6 +42,7 @@ DialogChartSettings::~DialogChartSettings()
 
 void DialogChartSettings::on_spinBoxXmin_valueChanged(int arg1)
 {
+	if (mainWindow->ui->radioButtonGreyscale->isChecked()) return;
 	QList<QAbstractAxis*> axes = mainWindow->ui->chartView->chart()->axes();
 	if (axes.isEmpty()) return;
 	QValueAxis* axis0 = static_cast<QValueAxis*>(axes[0]);
@@ -51,6 +54,7 @@ void DialogChartSettings::on_spinBoxXmin_valueChanged(int arg1)
 
 void DialogChartSettings::on_spinBoxXmax_valueChanged(int arg1)
 {
+	if (mainWindow->ui->radioButtonGreyscale->isChecked()) return;
 	QList<QAbstractAxis*> axes = mainWindow->ui->chartView->chart()->axes();
 	if (axes.isEmpty()) return;
 	QValueAxis* axis0 = static_cast<QValueAxis*>(axes[0]);
@@ -62,6 +66,7 @@ void DialogChartSettings::on_spinBoxXmax_valueChanged(int arg1)
 
 void DialogChartSettings::on_spinBoxYmin_valueChanged(int arg1)
 {
+	if (mainWindow->ui->radioButtonGreyscale->isChecked()) return;
 	QList<QAbstractAxis*> axes = mainWindow->ui->chartView->chart()->axes();
 	if (axes.isEmpty()) return;
 	QValueAxis* axis1 = static_cast<QValueAxis*>(axes[1]);
@@ -73,6 +78,7 @@ void DialogChartSettings::on_spinBoxYmin_valueChanged(int arg1)
 
 void DialogChartSettings::on_spinBoxYmax_valueChanged(int arg1)
 {
+	if (mainWindow->ui->radioButtonGreyscale->isChecked()) return;
 	QList<QAbstractAxis*> axes = mainWindow->ui->chartView->chart()->axes();
 	if (axes.isEmpty()) return;
 	QValueAxis* axis1 = static_cast<QValueAxis*>(axes[1]);
@@ -185,9 +191,12 @@ void DialogChartSettings::on_checkBoxShowCamera(bool state, int camera, uint32_t
 
 void DialogChartSettings::on_pushButtonDefault_pressed()
 {
-	mainWindow->ui->chartView->setDefaultAxes();
-	on_rubberband_valueChanged();
-
+	if (!mainWindow->ui->radioButtonGreyscale->isChecked())
+	{
+		mainWindow->ui->chartView->setDefaultAxes();
+		on_rubberband_valueChanged();
+	}
+	
 	ui.spinBoxNoiseMeanFirstSample->setValue(settingNoiseMeanFirstSampleDefault);
 	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toInt();
 	ui.spinBoxNoiseMeanLastSample->setValue(std::min<uint32_t>(settingNoiseMeanLastSampleDefault, nos));
@@ -369,5 +378,27 @@ void DialogChartSettings::loadSettings()
 {
 	loadNoiseMeanSettings();
 	loadGreyscaleSettings();
+	return;
+}
+
+/**
+ * @brief Axes can't be changed in greyscale mode, because the image always covers the whole plot area.
+ */
+void DialogChartSettings::updateControlsForDataMode()
+{
+	// axes
+	bool enabled = !mainWindow->ui->radioButtonGreyscale->isChecked();
+	ui.spinBoxXmin->setEnabled(enabled);
+	ui.spinBoxXmax->setEnabled(enabled);
+	ui.spinBoxYmin->setEnabled(enabled);
+	ui.spinBoxYmax->setEnabled(enabled);
+	ui.labelXmin->setEnabled(enabled);
+	ui.labelXmax->setEnabled(enabled);
+	ui.labelYmin->setEnabled(enabled);
+	ui.labelYmax->setEnabled(enabled);
+
+	//mirror x
+	ui.checkBoxMirrorX->setEnabled(enabled);
+	ui.labelMirrorX->setEnabled(enabled);
 	return;
 }
