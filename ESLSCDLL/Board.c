@@ -2621,7 +2621,7 @@ es_status_codes CalcTrms(uint32_t drvno, uint32_t firstSample, uint32_t lastSamp
 {
 	if(!mwf || !trms)
 		return es_invalid_pointer;
-	if (firstSample >= lastSample || lastSample > settings_struct.nos || userBuffer[drvno] == 0)
+	if (firstSample >= lastSample || lastSample >= settings_struct.nos || userBuffer[drvno] == 0)
 	{
 		//error: firstSample must be smaller than lastSample
 		ES_LOG("Calc Trms failed. lastSample must be greater than firstSample and both in boundaries of nos, drvno: %"PRIu32", firstSample: %"PRIu32", lastSample: %"PRIu32", TRMS_pixel: %"PRIu32", CAMpos: %"PRIu16", Nospb: %"PRIu32"\n", drvno, firstSample, lastSample, TRMS_pixel, CAMpos, settings_struct.nos);
