@@ -155,8 +155,8 @@ void DialogChartSettings::populateCameras()
 				settings.endGroup();
 				checkbox->setChecked(showCam);
 
-				gridLayout->addWidget(label, row, 1);
-				gridLayout->addWidget(checkbox, row, 2);
+				gridLayout->addWidget(label, row, 0);
+				gridLayout->addWidget(checkbox, row, 1);
 				row++;
 
 				m_cameraWidgets.append({ label, checkbox });
