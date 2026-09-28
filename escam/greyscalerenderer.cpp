@@ -24,7 +24,7 @@ QImage GreyscaleRenderer::render(const uint16_t* data, int width, int height) co
 
 	for (int y = 0; y < height; ++y)
 	{
-		uchar* line = image.scanLine(y);
+		uchar* line = image.scanLine(height - 1 - y);
 		const uint16_t* srcLine = data + static_cast<size_t>(y) * width;
 		for (int x = 0; x < width; ++x)
 		{
