@@ -270,6 +270,9 @@ void DialogChartSettings::on_spinBoxGreyscaleBoard_valueChanged(int value)
 {
 	settings.setValue(settingGreyscaleBoardPath, value);
 	loadGreyscaleSettings();
+
+	if (mainWindow->ui->radioButtonGreyscale->isChecked()) mainWindow->loadCameraData();
+
 	return;
 }
 
@@ -279,6 +282,9 @@ void DialogChartSettings::on_spinBoxGreyscaleCamera_valueChanged(int value)
 	settings.beginGroup("board" + QString::number(drvno));
 	settings.setValue(settingGreyscaleCameraPath, value);
 	settings.endGroup();
+
+	if (mainWindow->ui->radioButtonGreyscale->isChecked()) mainWindow->loadCameraData();
+
 	return;
 }
 
