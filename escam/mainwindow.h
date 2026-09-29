@@ -51,8 +51,14 @@ private:
 	void showStatusCodeDialog(es_status_codes status);
     struct CameraIterationData
     {
-        size_t data_array_size = 0;
+		struct Camera
+		{
+			uint32_t drvno;
+			uint16_t cam;
+		};
+		std::vector<Camera> cameras;
 		std::vector<uint32_t> pixelsPerCamera;
+        size_t data_array_size = 0;
         QList<QString> namesList;
     };
     enum class CameraDataMode
@@ -61,11 +67,10 @@ private:
         Mean
     };
     CameraIterationData collectCameraMetadata(uint32_t board_sel, QString seriesNamePrefix);
-    std::vector<double> calcCameraData(const CameraIterationData& meta, uint32_t board_sel, CameraDataMode mode);
+    std::vector<double> calcCameraData(const CameraIterationData& meta, CameraDataMode mode);
     void displayCameraData(const CameraIterationData& meta, const std::vector<double>& data);
     void loadCameraDataRaw();
-    void loadCameraDataNoise();
-    void loadCameraDataMean();
+	void loadCameraDataNoiseMean(CameraDataMode mode);
     void loadCameraDataGreyscale();
 	void updateSampleControlsEnabled();
     
