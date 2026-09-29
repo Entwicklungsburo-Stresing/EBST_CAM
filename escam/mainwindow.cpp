@@ -1339,7 +1339,7 @@ void MainWindow::loadCameraDataRaw()
 {
     uint32_t pixel = 0;
 	// Save pixel values in an array for the case when there are different pixel numbers on different PCIe boards.
-	uint32_t pixel_array[MAXPCIECARDS];
+	std::vector<uint32_t> pxielsPerCamera;
 	// camcnt is the count of all cameras
 	uint32_t camcnt = 0;
 	uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
@@ -1396,7 +1396,7 @@ void MainWindow::loadCameraDataRaw()
 				{
 					es_status_codes status = lsc.copyOneSample(drvno, sample, block, cam, cur_data_ptr);
 					if (status != es_no_error) break;
-					pixel_array[showedCam] = pixel;
+					pxielsPerCamera.push_back(pixel);
 					cur_data_ptr += pixel;
 					showedCam++;
 					lineSeriesNamesList.append(QString("Y%1 Board: %2; Camera: %3").arg(showedCam - 1).arg(static_cast<int>(drvno)).arg(static_cast<int>(cam)));
@@ -1406,7 +1406,7 @@ void MainWindow::loadCameraDataRaw()
 		}
 	}
 	if(showedCam)
-		ui->chartView->setChartData(camera_data, pixel_array, static_cast<uint16_t>(showCamcnt), lineSeriesNamesList);
+		ui->chartView->setChartData(camera_data, pxielsPerCamera.data(), static_cast<uint16_t>(showedCam), lineSeriesNamesList);
 
 	// Deactivate legend, because it is blinking. Activate it, when a solution is found
 	//if (showedCam > 1)
@@ -1421,7 +1421,6 @@ void MainWindow::loadCameraDataRaw()
 MainWindow::CameraIterationData MainWindow::collectCameraMetadata(uint32_t board_sel, QString seriesNamePrefix)
 {
     CameraIterationData result;
-    uint32_t shownCam = 0;
     for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
     {
         // Check if the drvno'th bit is set
@@ -1435,11 +1434,9 @@ MainWindow::CameraIterationData MainWindow::collectCameraMetadata(uint32_t board
             {
                 if (settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool())
                 {
-                    result.pixel_array[shownCam] = pixel;
+                    result.pixelsPerCamera.push_back(pixel);
                     result.data_array_size += pixel;
-                    result.namesList.append(QString("%1 Board: %2; Camera: %3").arg(seriesNamePrefix).arg(static_cast<int>(drvno)).arg(static_cast<int>(cam)));
-                    result.showCamcnt++;
-                    shownCam++;
+					result.namesList.append(QString("%1 Board: %2; Camera: %3").arg(seriesNamePrefix).arg(static_cast<int>(drvno)).arg(static_cast<int>(cam)));
                 }
             }
             settings.endGroup();
@@ -1481,8 +1478,8 @@ std::vector<double> MainWindow::calcCameraData(const CameraIterationData& meta, 
 
 void MainWindow::displayCameraData(const CameraIterationData& meta, const std::vector<double>& data)
 {
-    if (!meta.showCamcnt) return;
-    ui->chartView->setChartData(data.data(), meta.pixel_array, static_cast<uint16_t>(meta.showCamcnt), meta.namesList);
+    if (!meta.pixelsPerCamera.size()) return;
+    ui->chartView->setChartData(data.data(), meta.pixelsPerCamera.data(), static_cast<uint16_t>(meta.pixelsPerCamera.size()), meta.namesList);
     ui->chartView->updateLabelMouseCoordinates(ui->chartView->mapFromGlobal(QCursor::pos()));
 }
 
@@ -1490,7 +1487,7 @@ void MainWindow::loadCameraDataNoise()
 {
     uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
     CameraIterationData meta = collectCameraMetadata(board_sel, "Noise");
-    if (!meta.showCamcnt) return;
+    if (!meta.pixelsPerCamera.size()) return;
     std::vector<double> data = calcCameraData(meta, board_sel, CameraDataMode::Noise);
     displayCameraData(meta, data);
     return;
@@ -1500,7 +1497,7 @@ void MainWindow::loadCameraDataMean()
 {
     uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
     CameraIterationData meta = collectCameraMetadata(board_sel, "Mean");
-    if (!meta.showCamcnt) return;
+    if (!meta.pixelsPerCamera.size()) return;
     std::vector<double> data = calcCameraData(meta, board_sel, CameraDataMode::Mean);
     displayCameraData(meta, data);
     return;

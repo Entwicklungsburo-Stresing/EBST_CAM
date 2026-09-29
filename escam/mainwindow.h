@@ -51,9 +51,8 @@ private:
 	void showStatusCodeDialog(es_status_codes status);
     struct CameraIterationData
     {
-        uint32_t showCamcnt = 0;
         size_t data_array_size = 0;
-        uint32_t pixel_array[MAXPCIECARDS];
+		std::vector<uint32_t> pixelsPerCamera;
         QList<QString> namesList;
     };
     enum class CameraDataMode
