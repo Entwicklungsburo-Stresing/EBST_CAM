@@ -253,12 +253,12 @@ void MyQChartView::setChartData(QLineSeries** series, uint16_t numberOfSets)
  * @param length Length of chartData.
  * @param numberOfSets Number of data sets which are stored in data pointer.
  */
-void MyQChartView::setChartData(uint16_t* chartData, uint32_t* length, uint16_t numberOfSets, QList<QString> lineSeriesNamesList)
+void MyQChartView::setChartData(const uint16_t* chartData, const uint32_t* length, uint16_t numberOfSets, QList<QString> lineSeriesNamesList)
 {
 	// Allocate memory for the pointer array to the QlineSeries.
 	QLineSeries** series = static_cast<QLineSeries**>(calloc(numberOfSets, sizeof(QLineSeries*)));
 	// Iterate through all data sets.
-	uint16_t* cur_data_ptr = chartData;
+	const uint16_t* cur_data_ptr = chartData;
 	for (uint16_t set = 0; set < numberOfSets; set++)
 	{
 		// Set the current data set to a new empty QLineSeries.
