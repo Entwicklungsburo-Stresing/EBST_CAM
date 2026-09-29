@@ -1334,84 +1334,33 @@ void MainWindow::on_actionPulse_Generator_triggered()
 
 void MainWindow::loadCameraDataRaw()
 {
-    uint32_t pixel = 0;
-	// Save pixel values in an array for the case when there are different pixel numbers on different PCIe boards.
-	std::vector<uint32_t> pxielsPerCamera;
-	// camcnt is the count of all cameras
-	uint32_t camcnt = 0;
 	uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
-	// showCamcnt is the count of all cameras to be shown on the chart
-	// = sum of all true settingShowCameraBaseDir settings
-	uint32_t showCamcnt = 0;
-	size_t data_array_size = 0;
-	for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
-	{
-		// Check if the drvno'th bit is set
-		if ((board_sel >> drvno) & 1)
-		{
-			// It might be dangerous to do stuff between beginGroup and endGroup. This could lead to a nested group if the stuff triggers another loading / saving of settings. It seems like it is safe here.
-			settings.beginGroup("board" + QString::number(drvno));
-			camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
-			// if camcnt is 0, treat as 1
-			if (camcnt == 0)
-				camcnt = 1;
-			pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
-			for (uint16_t cam = 0; cam < camcnt; cam++)
-			{
-				bool showCurrentCam = settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool();
-				if (showCurrentCam)
-				{
-					showCamcnt++;
-					data_array_size += pixel;
-				}
-			}
-			settings.endGroup();
-		}
-	}
-	uint16_t* camera_data = static_cast<uint16_t*>(malloc(data_array_size * sizeof(uint16_t)));
-	uint16_t* cur_data_ptr = camera_data;
+	CameraIterationData meta = collectCameraMetadata(board_sel, "");
+	if (meta.cameras.empty()) return;
+
 	uint32_t block = static_cast<uint32_t>(ui->horizontalSliderBlock->value() - 1);
 	uint32_t sample = static_cast<uint32_t>(ui->horizontalSliderSample->value() - 1);
-	// showedCam counts the number of cameras which are shown on the chart
-	uint32_t showedCam = 0;
-	QList<QString> lineSeriesNamesList;
-	for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
+
+	std::vector<uint16_t> data(meta.data_array_size);
+	size_t dataOffset = 0;
+	uint16_t loadedCameras = 0;
+	for (size_t i = 0; i < meta.cameras.size(); i++)
 	{
-		// Check if the drvno'th bit is set
-		if ((board_sel >> drvno) & 1)
-		{
-			settings.beginGroup("board" + QString::number(drvno));
-			camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
-			// if camcnt is 0, treat as 1
-			if (camcnt == 0)
-				camcnt = 1;
-			pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
-			for (uint16_t cam = 0; cam < camcnt; cam++)
-			{
-				bool showCurrentCam = settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool();
-				if (showCurrentCam)
-				{
-					es_status_codes status = lsc.copyOneSample(drvno, sample, block, cam, cur_data_ptr);
-					if (status != es_no_error) break;
-					pxielsPerCamera.push_back(pixel);
-					cur_data_ptr += pixel;
-					showedCam++;
-					lineSeriesNamesList.append(QString("Y%1 Board: %2; Camera: %3").arg(showedCam - 1).arg(static_cast<int>(drvno)).arg(static_cast<int>(cam)));
-				}
-			}
-			settings.endGroup();
-		}
+		es_status_codes status = lsc.copyOneSample(meta.cameras[i].drvno, sample, block, meta.cameras[i].cam, data.data() + dataOffset);
+		if (status != es_no_error) break;
+		dataOffset += meta.pixelsPerCamera[i];
+		loadedCameras++;
 	}
-	if(showedCam)
-		ui->chartView->setChartData(camera_data, pxielsPerCamera.data(), static_cast<uint16_t>(showedCam), lineSeriesNamesList);
+	if (loadedCameras)
+		ui->chartView->setChartData(data.data(), meta.pixelsPerCamera.data(), loadedCameras, meta.namesList);
 
 	// Deactivate legend, because it is blinking. Activate it, when a solution is found
-	//if (showedCam > 1)
+	//if (loadedCameras > 1)
 	//	ui->chartView->chart()->legend()->setVisible(true);
 	//else
 	//	ui->chartView->chart()->legend()->setVisible(false);
+
 	ui->chartView->updateLabelMouseCoordinates(ui->chartView->mapFromGlobal(QCursor::pos()));
-	free(camera_data);
 	return;
 }
 
