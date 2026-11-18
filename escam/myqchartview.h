@@ -26,7 +26,7 @@ public:
 	void setChartData(QLineSeries** series, uint16_t numberOfSets);
 	void setChartData(const uint16_t* data, const uint32_t* length, uint16_t numberOfSets, QList<QString> lineSeriesNamesList);
     void setChartData(const double* data, const uint32_t* length, uint16_t numberOfSets, QList<QString> lineSeriesNamesList);
-	void setGreyscaleData(const uint16_t* data, int pixelWidth, int lineHeight);
+	void setGreyscaleData(const uint16_t* data, int pixelWidth, int lineHeight, int sampleCount);
 	void hideGreyscale();
 	GreyscaleRenderer& greyscaleRenderer() { return m_greyscaleRenderer; }
 public slots:

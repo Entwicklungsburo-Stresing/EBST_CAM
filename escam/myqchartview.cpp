@@ -278,6 +278,14 @@ void MyQChartView::setChartData(const uint16_t* chartData, const uint32_t* lengt
 	return;
 }
 
+/**
+ * @brief Overload of setChartData() for calculated values like noise and mean.
+ *
+ * @param chartData Pointer to the data. The data sets are stored one after another.
+ * @param length Length of each data set.
+ * @param numberOfSets Number of data sets which are stored in chartData.
+ * @param lineSeriesNamesList Name of each data set.
+ */
 void MyQChartView::setChartData(const double* chartData, const uint32_t* length, uint16_t numberOfSets, QList<QString> lineSeriesNamesList)
 {
     // Allocate memory for the pointer array to the QlineSeries.
@@ -303,7 +311,17 @@ void MyQChartView::setChartData(const double* chartData, const uint32_t* length,
     return;
 }
 
-void MyQChartView::setGreyscaleData(const uint16_t* data, int pixelWidth, int lineHeight)
+/**
+ * @brief Show data as greyscale image over the whole plot area instead of the line series.
+ *
+ * The line series are hidden and the current axes are saved, so hideGreyscale() can restore them.
+ * The gamma values are read from the settings of the greyscale board.
+ * @param data Pixel values, line after line. Size: pixelWidth * lineHeight.
+ * @param pixelWidth Number of pixels per line. Width of the image.
+ * @param lineHeight Number of lines. Height of the image.
+ * @param sampleCount Number of samples the lines represent. Used for the y-axis, because more than one sample can be averaged into one line.
+ */
+void MyQChartView::setGreyscaleData(const uint16_t* data, int pixelWidth, int lineHeight, int sampleCount)
 {
 	QList<QAbstractAxis*> axes = chart()->axes();
 	if (axes.size() < 2) return;
@@ -332,7 +350,7 @@ void MyQChartView::setGreyscaleData(const uint16_t* data, int pixelWidth, int li
 	curr_xmin = 0;
 	curr_xmax = pixelWidth - 1;
 	curr_ymin = 0;
-	curr_ymax = lineHeight - 1;
+	curr_ymax = sampleCount - 1;
 	static_cast<QValueAxis*>(axes[0])->setRange(curr_xmin, curr_xmax);
 	static_cast<QValueAxis*>(axes[1])->setRange(curr_ymin, curr_ymax);
 	emit axesChanged();
@@ -342,6 +360,9 @@ void MyQChartView::setGreyscaleData(const uint16_t* data, int pixelWidth, int li
 	return;
 }
 
+/**
+ * @brief Scale the greyscale image to the current plot area.
+ */
 void MyQChartView::updateGreyscaleGeometry()
 {
 	if (!m_greyscaleVisible || m_greyscalePixmap.isNull())
@@ -362,6 +383,9 @@ void MyQChartView::resizeEvent(QResizeEvent* event)
 	return;
 }
 
+/**
+ * @brief Hide the greyscale image, show the line series again and restore the axes from before setGreyscaleData().
+ */
 void MyQChartView::hideGreyscale()
 {
 	if (!m_greyscaleVisible) return;
@@ -421,6 +445,11 @@ qsizetype MyQChartView::countPointsInRect()
 	return result.size();
 }
 
+/**
+ * @brief Maximum of the y-axis.
+ *
+ * @return nos - 1 in greyscale mode, otherwise the maximum ADC value of the used camera systems (0x3FFF for 3030, else 0xFFFF).
+ */
 qreal MyQChartView::calculateYAxisMax()
 {
 	if (m_greyscaleVisible) {

@@ -20,6 +20,11 @@
 #ifdef WIN32
 #include "dialoggreyscalesettings.h"
 #endif
+#include <algorithm>
+#include <cmath>
+
+// Maximum number of lines of the greyscale image. More samples are averaged into one line.
+constexpr uint32_t greyscaleMaxLines = 2048;
 
  /**
   * @brief Constructor of Class MainWindow.
@@ -1332,6 +1337,11 @@ void MainWindow::on_actionPulse_Generator_triggered()
 	return;
 }
 
+/**
+ * @brief Show one sample of all cameras that are activated in the chart settings as line series.
+ *
+ * Sample and block are taken from the sample and block sliders.
+ */
 void MainWindow::loadCameraDataRaw()
 {
 	uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
@@ -1364,58 +1374,118 @@ void MainWindow::loadCameraDataRaw()
 	return;
 }
 
+/**
+ * @brief Collect all cameras that are activated in the chart settings.
+ *
+ * @param[in] board_sel Bit mask of the used boards, see @ref measurement_settings.board_sel.
+ * @param[in] seriesNamePrefix Prefix for the names of the line series, e.g. "Noise".
+ * @return Board and camera number, pixel count and line series name of each activated camera and the sum of all pixels.
+ */
 MainWindow::CameraIterationData MainWindow::collectCameraMetadata(uint32_t board_sel, QString seriesNamePrefix)
 {
-    CameraIterationData result;
-    for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
-    {
-        // Check if the drvno'th bit is set
+	CameraIterationData result;
+	for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
+	{
+		// Check if the drvno'th bit is set
 		if (!((board_sel >> drvno) & 1)) continue;
-        settings.beginGroup("board" + QString::number(drvno));
-        uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
-        // if camcnt is 0, treat as 1
+		settings.beginGroup("board" + QString::number(drvno));
+		uint32_t camcnt = settings.value(settingCamcntPath, settingCamcntDefault).toDouble();
+		// if camcnt is 0, treat as 1
 		if (camcnt == 0) camcnt = 1;
-        uint32_t pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
-        for (uint16_t cam = 0; cam < camcnt; cam++)
-        {
+		uint32_t pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
+		for (uint16_t cam = 0; cam < camcnt; cam++)
+		{
 			if (!settings.value(settingShowCameraBaseDir + QString::number(cam), settingShowCameraDefault).toBool()) continue;
 			result.cameras.push_back({ drvno, cam });
 			result.pixelsPerCamera.push_back(pixel);
 			result.data_array_size += pixel;
 			result.namesList.append(QString("%1 Board: %2; Camera: %3").arg(seriesNamePrefix).arg(static_cast<int>(drvno)).arg(static_cast<int>(cam)));
-        }
-        settings.endGroup();
-    }
-    return result;
+		}
+		settings.endGroup();
+	}
+	return result;
 }
 
+/**
+ * @brief Calculate noise or mean of each pixel of the given cameras.
+ *
+ * Uses the sample range from the chart settings (1-based, last sample included) and the block of the block slider.
+ * The samples are read one after another and sum and sum of squares are accumulated for each pixel. This reads the
+ * user buffer sequentially, which is much faster than calling calcTRMS for each pixel when nos is big.
+ * Noise is the sample standard deviation, like in CalcTrms of ESLSCDLL.
+ * @param[in] meta Cameras to calculate, see collectCameraMetadata().
+ * @param[in] mode Noise or mean.
+ * @return Noise or mean values of all cameras one after another. Empty, when the data could not be read.
+ */
 std::vector<double> MainWindow::calcCameraData(const CameraIterationData& meta, CameraDataMode mode)
 {
-    std::vector<double> data(meta.data_array_size, 0.0);
-	uint32_t firstSample = settings.value(settingNoiseMeanFirstSamplePath, settingNoiseMeanFirstSampleDefault).toInt() - 1;
-	uint32_t lastSample = settings.value(settingNoiseMeanLastSamplePath, settingNoiseMeanLastSampleDefault).toInt() - 1;
-	uint32_t block = ui->horizontalSliderBlock->value() - 1;
-    size_t dataOffset = 0;
+	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
+	if (nos < 2) return {};
+	// The settings are 1-based. Clamp them to nos, because nos could have been changed after the sample range was set.
+	uint32_t lastSample = settings.value(settingNoiseMeanLastSamplePath, settingNoiseMeanLastSampleDefault).toUInt();
+	lastSample = std::clamp<uint32_t>(lastSample, 2, nos) - 1;
+	uint32_t firstSample = settings.value(settingNoiseMeanFirstSamplePath, settingNoiseMeanFirstSampleDefault).toUInt();
+	firstSample = std::clamp<uint32_t>(firstSample, 1, lastSample) - 1;
+	uint32_t sampleCount = lastSample - firstSample + 1;
+	uint32_t block = static_cast<uint32_t>(ui->horizontalSliderBlock->value() - 1);
+
+	std::vector<double> data(meta.data_array_size, 0.0);
+	size_t dataOffset = 0;
 	for (size_t i = 0; i < meta.cameras.size(); i++)
 	{
-		for (uint32_t px = 0; px < meta.pixelsPerCamera[i]; px++)
+		uint32_t pixel = meta.pixelsPerCamera[i];
+		std::vector<uint16_t> sampleData(pixel);
+		// uint64_t can't overflow: 65535^2 * (2^32 - 1) < 2^64
+		std::vector<uint64_t> sum(pixel, 0);
+		std::vector<uint64_t> sumOfSquares(pixel, 0);
+		for (uint32_t sample = firstSample; sample <= lastSample; sample++)
 		{
-			double mwf = 0.0, trms = 0.0;
-			lsc.calcTRMS(meta.cameras[i].drvno, firstSample, lastSample, block, px, meta.cameras[i].cam, &mwf, &trms);
-			data[dataOffset + px] = (mode == CameraDataMode::Noise) ? trms : mwf;
+			es_status_codes status = lsc.copyOneSample(meta.cameras[i].drvno, sample, block, meta.cameras[i].cam, sampleData.data());
+			if (status != es_no_error) return {};
+			for (uint32_t px = 0; px < pixel; px++)
+			{
+				uint64_t value = sampleData[px];
+				sum[px] += value;
+				sumOfSquares[px] += value * value;
+			}
 		}
-		dataOffset += meta.pixelsPerCamera[i];
+		for (uint32_t px = 0; px < pixel; px++)
+		{
+			double mean = static_cast<double>(sum[px]) / sampleCount;
+			if (mode == CameraDataMode::Mean)
+			{
+				data[dataOffset + px] = mean;
+			}
+			else
+			{
+				double variance = (static_cast<double>(sumOfSquares[px]) - static_cast<double>(sum[px]) * mean) / (sampleCount - 1);
+				// Rounding can make the variance slightly negative when all values are equal
+				data[dataOffset + px] = std::sqrt(std::max(variance, 0.0));
+			}
+		}
+		dataOffset += pixel;
 	}
-    return data;
+	return data;
 }
 
+/**
+ * @brief Show calculated values as one line series per camera.
+ *
+ * @param[in] meta Cameras of the data, see collectCameraMetadata().
+ * @param[in] data Values of all cameras one after another.
+ */
 void MainWindow::displayCameraData(const CameraIterationData& meta, const std::vector<double>& data)
 {
-    if (!meta.pixelsPerCamera.size()) return;
-    ui->chartView->setChartData(data.data(), meta.pixelsPerCamera.data(), static_cast<uint16_t>(meta.pixelsPerCamera.size()), meta.namesList);
-    ui->chartView->updateLabelMouseCoordinates(ui->chartView->mapFromGlobal(QCursor::pos()));
+	if (!meta.pixelsPerCamera.size()) return;
+	ui->chartView->setChartData(data.data(), meta.pixelsPerCamera.data(), static_cast<uint16_t>(meta.pixelsPerCamera.size()), meta.namesList);
+	ui->chartView->updateLabelMouseCoordinates(ui->chartView->mapFromGlobal(QCursor::pos()));
 }
 
+/**
+ * @brief Show noise or mean of each pixel of all cameras that are activated in the chart settings.
+ *
+ * @param[in] mode Noise or mean.
+ */
 void MainWindow::loadCameraDataNoiseMean(CameraDataMode mode)
 {
 	uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
@@ -1423,33 +1493,61 @@ void MainWindow::loadCameraDataNoiseMean(CameraDataMode mode)
 	CameraIterationData meta = collectCameraMetadata(board_sel, prefix);
 	if (meta.pixelsPerCamera.empty()) return;
 	std::vector<double> data = calcCameraData(meta, mode);
+	if (data.empty()) return;
 	displayCameraData(meta, data);
 	return;
 }
 
+/**
+ * @brief Show all samples of the selected block of one camera as greyscale image.
+ *
+ * Board and camera are taken from the chart settings. To keep memory usage and render time independent of nos,
+ * the image has at most greyscaleMaxLines lines. When nos is bigger, neighbouring samples are averaged into one line.
+ */
 void MainWindow::loadCameraDataGreyscale()
 {
 	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
 	uint32_t block = static_cast<uint32_t>(ui->horizontalSliderBlock->value() - 1);
-
-	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
+	uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
+	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toUInt();
+	// Only boards that are used in the measurement have data.
+	if (nos == 0 || drvno >= lsc.numberOfBoards || !((board_sel >> drvno) & 1)) return;
 
 	settings.beginGroup("board" + QString::number(drvno));
-	uint32_t cam = settings.value(settingGreyscaleCameraPath, settingGreyscaleBoardDefault).toInt();
+	uint16_t cam = static_cast<uint16_t>(settings.value(settingGreyscaleCameraPath, settingGreyscaleCameraDefault).toUInt());
 	uint32_t pixel = settings.value(settingPixelPath, settingPixelDefault).toDouble();
 	settings.endGroup();
 
-	std::vector<uint16_t> data(static_cast<size_t>(pixel) * nos);
-	for (uint32_t sample = 0; sample < nos; ++sample)
+	uint32_t lines = std::min(nos, greyscaleMaxLines);
+	std::vector<uint16_t> sampleData(pixel);
+	std::vector<uint64_t> lineSum(pixel);
+	std::vector<uint16_t> data(static_cast<size_t>(pixel) * lines);
+	for (uint32_t line = 0; line < lines; line++)
 	{
-		lsc.copyOneSample(drvno, sample, block, cam, data.data() + static_cast<size_t>(sample) * pixel);
+		// The samples firstSample ... lastSample are averaged into this line.
+		uint32_t firstSample = static_cast<uint32_t>(static_cast<uint64_t>(line) * nos / lines);
+		uint32_t lastSample = static_cast<uint32_t>(static_cast<uint64_t>(line + 1) * nos / lines) - 1;
+		std::fill(lineSum.begin(), lineSum.end(), 0);
+		for (uint32_t sample = firstSample; sample <= lastSample; sample++)
+		{
+			es_status_codes status = lsc.copyOneSample(drvno, sample, block, cam, sampleData.data());
+			if (status != es_no_error) return;
+			for (uint32_t px = 0; px < pixel; px++)
+				lineSum[px] += sampleData[px];
+		}
+		uint32_t samplesInLine = lastSample - firstSample + 1;
+		uint16_t* lineData = data.data() + static_cast<size_t>(line) * pixel;
+		for (uint32_t px = 0; px < pixel; px++)
+			lineData[px] = static_cast<uint16_t>(lineSum[px] / samplesInLine);
 	}
 
-	ui->chartView->setGreyscaleData(data.data(), static_cast<int>(pixel), static_cast<int>(nos));
-
-    return;
+	ui->chartView->setGreyscaleData(data.data(), static_cast<int>(pixel), static_cast<int>(lines), static_cast<int>(nos));
+	return;
 }
 
+/**
+ * @brief Enable the sample slider only in raw data mode. Noise, mean and greyscale use more than one sample.
+ */
 void MainWindow::updateSampleControlsEnabled()
 {
 	bool rawData = ui->radioButtonRawData->isChecked();
