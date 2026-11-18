@@ -2610,7 +2610,7 @@ double CalcRamUsageInMB(uint32_t nos, uint32_t nob)
  * @param[in] drvno identifier of PCIe card, 0 ... @ref MAXPCIECARDS, when there is only one PCIe board: always 0
  * @param[in] firstSample start sample to calculate RMS. 0...(nos-2). Typical value: 10, to skip overexposed first samples
  * @param[in] lastSample last sample to calculate RMS. firstSample+1...(nos-1).
- * @param[in] block block of which to calculate RMS. 0...(nob-1). 
+ * @param[in] block block of which to calculate RMS. 0...(nob-1).
  * @param[in] TRMS_pixel pixel for calculating noise (0...(PIXEL-1))
  * @param[in] CAMpos index for camcount (0...(CAMCNT-1))
  * @param[out] mwf pointer for mean value
@@ -2624,7 +2624,7 @@ es_status_codes CalcTrms(uint32_t drvno, uint32_t firstSample, uint32_t lastSamp
 	if (firstSample >= lastSample || lastSample >= settings_struct.nos || userBuffer[drvno] == 0)
 	{
 		//error: firstSample must be smaller than lastSample
-		ES_LOG("Calc Trms failed. lastSample must be greater than firstSample and both in boundaries of nos, drvno: %"PRIu32", firstSample: %"PRIu32", lastSample: %"PRIu32", TRMS_pixel: %"PRIu32", CAMpos: %"PRIu16", Nospb: %"PRIu32"\n", drvno, firstSample, lastSample, TRMS_pixel, CAMpos, settings_struct.nos);
+		ES_LOG("Calc Trms failed. lastSample must be greater than firstSample and both in boundaries of nos, drvno: %"PRIu32", firstSample: %"PRIu32", lastSample: %"PRIu32", block: %"PRIu32", TRMS_pixel: %"PRIu32", CAMpos: %"PRIu16", Nospb: %"PRIu32"\n", drvno, firstSample, lastSample, block, TRMS_pixel, CAMpos, settings_struct.nos);
 		*mwf = -1;
 		*trms = -1;
 		return es_parameter_out_of_range;

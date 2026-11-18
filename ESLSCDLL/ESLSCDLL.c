@@ -1953,6 +1953,7 @@ DllAccess es_status_codes DLLCalcTrms(uint32_t drvno, uint32_t firstSample, uint
  * Calculates RMS of TRMS_pixel in the range of samples from firstSample to lastSample. Only calculates RMS from one block. Boards set by settings parameter @ref measurement_settings.board_sel are used.
  * @param[in] firstSample start sample to calculate RMS. 0...(nos-2). Typical value: 10, to skip overexposed first samples
  * @param[in] lastSample last sample to calculate RMS. firstSample+1...(nos-1).
+ * @param[in] block block of which to calculate RMS. 0...(nob-1).
  * @param[in] TRMS_pixel pixel for calculating noise (0...(PIXEL-1))
  * @param[in] CAMpos index for camcount (0...(CAMCNT-1))
  * @param[out] mwf0 pointer for mean value for board 0
