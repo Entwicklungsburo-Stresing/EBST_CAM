@@ -1,7 +1,13 @@
 #pragma once
 #include <qimage.h>
+#include <array>
 #include <cstdint>
 
+/**
+ * @brief Converts 16 bit pixel data to an 8 bit greyscale image.
+ *
+ * Values <= black are shown black, values >= white are shown white, values in between are scaled linearly.
+ */
 class GreyscaleRenderer
 {
 public:

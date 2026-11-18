@@ -266,6 +266,9 @@ void DialogChartSettings::on_spinBoxNoiseMeanLastSample_valueChanged(int value)
 	return;
 }
 
+/**
+ * @brief Save the greyscale board and load the camera and gamma settings of this board.
+ */
 void DialogChartSettings::on_spinBoxGreyscaleBoard_valueChanged(int value)
 {
 	settings.setValue(settingGreyscaleBoardPath, value);
@@ -276,6 +279,9 @@ void DialogChartSettings::on_spinBoxGreyscaleBoard_valueChanged(int value)
 	return;
 }
 
+/**
+ * @brief Save the greyscale camera in the settings group of the greyscale board.
+ */
 void DialogChartSettings::on_spinBoxGreyscaleCamera_valueChanged(int value)
 {
 	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
@@ -288,8 +294,12 @@ void DialogChartSettings::on_spinBoxGreyscaleCamera_valueChanged(int value)
 	return;
 }
 
+/**
+ * @brief Save gamma black in the settings group of the greyscale board.
+ */
 void DialogChartSettings::on_spinBoxGreyscaleGammaBlack_valueChanged(int value)
 {
+	ui.spinBoxGreyscaleGammaWhite->setMinimum(value + 1);
 	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
 	settings.beginGroup("board" + QString::number(drvno));
 	settings.setValue(settingGreyscaleGammaBlackPath, value);
@@ -300,8 +310,12 @@ void DialogChartSettings::on_spinBoxGreyscaleGammaBlack_valueChanged(int value)
 	return;
 }
 
+/**
+ * @brief Save gamma white in the settings group of the greyscale board.
+ */
 void DialogChartSettings::on_spinBoxGreyscaleGammaWhite_valueChanged(int value)
 {
+	ui.spinBoxGreyscaleGammaBlack->setMaximum(value - 1);
 	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
 	settings.beginGroup("board" + QString::number(drvno));
 	settings.setValue(settingGreyscaleGammaWhitePath, value);
@@ -343,6 +357,9 @@ void DialogChartSettings::setFirstLastSampleSpinBoxRange()
 	return;
 }
 
+/**
+ * @brief Load board, camera and gamma of the greyscale image from the settings and limit the camera to camcnt of the board.
+ */
 void DialogChartSettings::loadGreyscaleSettings()
 {	
 	uint32_t drvno = settings.value(settingGreyscaleBoardPath, settingGreyscaleBoardDefault).toInt();
@@ -372,8 +389,13 @@ void DialogChartSettings::loadGreyscaleSettings()
 
 	ui.spinBoxGreyscaleBoard->setValue(drvno);
 	ui.spinBoxGreyscaleCamera->setValue(cam);
+	// white must be greater than black
+	ui.spinBoxGreyscaleGammaBlack->setRange(0, 65534);
+	ui.spinBoxGreyscaleGammaWhite->setRange(1, 65535);
 	ui.spinBoxGreyscaleGammaBlack->setValue(gammaBlack);
 	ui.spinBoxGreyscaleGammaWhite->setValue(gammaWhite);
+	ui.spinBoxGreyscaleGammaWhite->setMinimum(ui.spinBoxGreyscaleGammaBlack->value() + 1);
+	ui.spinBoxGreyscaleGammaBlack->setMaximum(ui.spinBoxGreyscaleGammaWhite->value() - 1);
 
 	ui.spinBoxGreyscaleBoard->blockSignals(false);
 	ui.spinBoxGreyscaleCamera->blockSignals(false);
