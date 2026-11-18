@@ -248,6 +248,9 @@ void DialogChartSettings::lastEnabledCameraCheck()
 	return;
 }
 
+/**
+ * @brief Save the first sample of the noise / mean range (1-based) and recalculate the chart in noise or mean mode.
+ */
 void DialogChartSettings::on_spinBoxNoiseMeanFirstSample_valueChanged(int value)
 {
 	ui.spinBoxNoiseMeanLastSample->setMinimum(value + 1);
@@ -257,6 +260,9 @@ void DialogChartSettings::on_spinBoxNoiseMeanFirstSample_valueChanged(int value)
 	return;
 }
 
+/**
+ * @brief Save the last sample of the noise / mean range (1-based, included) and recalculate the chart in noise or mean mode.
+ */
 void DialogChartSettings::on_spinBoxNoiseMeanLastSample_valueChanged(int value)
 {
 	ui.spinBoxNoiseMeanFirstSample->setMaximum(value - 1);
@@ -326,6 +332,9 @@ void DialogChartSettings::on_spinBoxGreyscaleGammaWhite_valueChanged(int value)
 	return;
 }
 
+/**
+ * @brief Load the noise / mean sample range from the settings and limit the spin boxes to nos.
+ */
 void DialogChartSettings::loadNoiseMeanSettings()
 {
 	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toInt();
@@ -349,6 +358,9 @@ void DialogChartSettings::loadNoiseMeanSettings()
 	return;
 }
 
+/**
+ * @brief Adapt the limits of the noise / mean sample range after nos has changed.
+ */
 void DialogChartSettings::setFirstLastSampleSpinBoxRange()
 {
 	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
@@ -404,6 +416,9 @@ void DialogChartSettings::loadGreyscaleSettings()
 	return;
 }
 
+/**
+ * @brief Load the noise / mean and greyscale settings into the dialog.
+ */
 void DialogChartSettings::loadSettings()
 {
 	loadNoiseMeanSettings();
