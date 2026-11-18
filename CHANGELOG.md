@@ -10,12 +10,20 @@ The hardware version number was the current hardware version of the PCIe card at
 ### API Changes
 #### Added
 #### Changed
+* DLLCalcTrms and DLLCalcTrms_multipleBoards: new parameter block to select the block used for the calculation. Before, block 0 was always used. Existing calls must be adapted.
+* DLLCalcTrms and DLLCalcTrms_multipleBoards: lastSample is now included in the calculation.
 #### Removed
 #### Fixed
+* DLLCalcTrms and DLLCalcTrms_multipleBoards: noise is now calculated as sample standard deviation (division by n-1 instead of n+1).
+* DLLCalcTrms: memory leak when an error occurred during the calculation.
 #### Deprecated
 ### Other Changes
 #### Added
+* Escam: new chart data modes Noise, Mean and Greyscale next to Raw Data. Noise and Mean show the noise / mean value of each pixel over a sample range of the selected block. Greyscale shows all samples of the selected block of one camera as a greyscale image. With more than 2048 samples, neighbouring samples are averaged into one image line.
+* Escam: chart settings for the Noise / Mean sample range and for board, camera and gamma (black / white) of the greyscale image.
+* Escam: block selection in the RMS window.
 #### Changed
+* Escam: the sample slider and the live view mode "newest sample" are only available in Raw Data mode.
 #### Removed
 #### Fixed
 #### Deprecated
