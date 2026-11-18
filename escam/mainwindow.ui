@@ -995,12 +995,24 @@
       </item>
       <item>
        <widget class="QGroupBox" name="groupBoxChartMode">
+        <property name="toolTip">
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Choose which data is displayed in the graph&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        </property>
+        <property name="whatsThis">
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The data mode controls what is displayed in the chart.&lt;/p&gt;&lt;p&gt;raw data - Shows the selected sample of the selected block for all cameras that are activated in the chart settings.&lt;/p&gt;&lt;p&gt;noise - Shows the noise of each pixel. The noise is the sample standard deviation over the sample range (first sample ... last sample) that is set in the chart settings. The block is selected with the block slider. Use this mode for example to check the noise level of a dark measurement.&lt;/p&gt;&lt;p&gt;mean - Shows the mean value of each pixel over the same sample range and block as noise.&lt;/p&gt;&lt;p&gt;greyscale - Shows all samples of the selected block of one camera as greyscale image. The x-axis is the pixel and the y-axis is the sample. Board, camera and the gamma values for black and white are set in the chart settings. When there are more than 2048 samples, neighbouring samples are averaged into one image line.&lt;/p&gt;&lt;p&gt;In noise, mean and greyscale mode the sample slider and the live view mode newest sample are not available, because these modes use more than one sample.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        </property>
         <property name="title">
          <string>Data mode</string>
         </property>
         <layout class="QHBoxLayout" name="horizontalLayout_3">
          <item>
           <widget class="QRadioButton" name="radioButtonRawData">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Display one sample of all activated cameras&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="whatsThis">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The data mode controls what is displayed in the chart.&lt;/p&gt;&lt;p&gt;raw data - Shows the selected sample of the selected block for all cameras that are activated in the chart settings.&lt;/p&gt;&lt;p&gt;noise - Shows the noise of each pixel. The noise is the sample standard deviation over the sample range (first sample ... last sample) that is set in the chart settings. The block is selected with the block slider. Use this mode for example to check the noise level of a dark measurement.&lt;/p&gt;&lt;p&gt;mean - Shows the mean value of each pixel over the same sample range and block as noise.&lt;/p&gt;&lt;p&gt;greyscale - Shows all samples of the selected block of one camera as greyscale image. The x-axis is the pixel and the y-axis is the sample. Board, camera and the gamma values for black and white are set in the chart settings. When there are more than 2048 samples, neighbouring samples are averaged into one image line.&lt;/p&gt;&lt;p&gt;In noise, mean and greyscale mode the sample slider and the live view mode newest sample are not available, because these modes use more than one sample.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
            <property name="text">
             <string>raw data</string>
            </property>
@@ -1014,6 +1026,12 @@
          </item>
          <item>
           <widget class="QRadioButton" name="radioButtonNoise">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Display the noise of each pixel over a sample range&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="whatsThis">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The data mode controls what is displayed in the chart.&lt;/p&gt;&lt;p&gt;raw data - Shows the selected sample of the selected block for all cameras that are activated in the chart settings.&lt;/p&gt;&lt;p&gt;noise - Shows the noise of each pixel. The noise is the sample standard deviation over the sample range (first sample ... last sample) that is set in the chart settings. The block is selected with the block slider. Use this mode for example to check the noise level of a dark measurement.&lt;/p&gt;&lt;p&gt;mean - Shows the mean value of each pixel over the same sample range and block as noise.&lt;/p&gt;&lt;p&gt;greyscale - Shows all samples of the selected block of one camera as greyscale image. The x-axis is the pixel and the y-axis is the sample. Board, camera and the gamma values for black and white are set in the chart settings. When there are more than 2048 samples, neighbouring samples are averaged into one image line.&lt;/p&gt;&lt;p&gt;In noise, mean and greyscale mode the sample slider and the live view mode newest sample are not available, because these modes use more than one sample.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
            <property name="text">
             <string>noise</string>
            </property>
@@ -1024,6 +1042,12 @@
          </item>
          <item>
           <widget class="QRadioButton" name="radioButtonMean">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Display the mean value of each pixel over a sample range&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="whatsThis">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The data mode controls what is displayed in the chart.&lt;/p&gt;&lt;p&gt;raw data - Shows the selected sample of the selected block for all cameras that are activated in the chart settings.&lt;/p&gt;&lt;p&gt;noise - Shows the noise of each pixel. The noise is the sample standard deviation over the sample range (first sample ... last sample) that is set in the chart settings. The block is selected with the block slider. Use this mode for example to check the noise level of a dark measurement.&lt;/p&gt;&lt;p&gt;mean - Shows the mean value of each pixel over the same sample range and block as noise.&lt;/p&gt;&lt;p&gt;greyscale - Shows all samples of the selected block of one camera as greyscale image. The x-axis is the pixel and the y-axis is the sample. Board, camera and the gamma values for black and white are set in the chart settings. When there are more than 2048 samples, neighbouring samples are averaged into one image line.&lt;/p&gt;&lt;p&gt;In noise, mean and greyscale mode the sample slider and the live view mode newest sample are not available, because these modes use more than one sample.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
            <property name="text">
             <string>mean</string>
            </property>
@@ -1034,6 +1058,12 @@
          </item>
          <item>
           <widget class="QRadioButton" name="radioButtonGreyscale">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Display all samples of one block as greyscale image&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="whatsThis">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The data mode controls what is displayed in the chart.&lt;/p&gt;&lt;p&gt;raw data - Shows the selected sample of the selected block for all cameras that are activated in the chart settings.&lt;/p&gt;&lt;p&gt;noise - Shows the noise of each pixel. The noise is the sample standard deviation over the sample range (first sample ... last sample) that is set in the chart settings. The block is selected with the block slider. Use this mode for example to check the noise level of a dark measurement.&lt;/p&gt;&lt;p&gt;mean - Shows the mean value of each pixel over the same sample range and block as noise.&lt;/p&gt;&lt;p&gt;greyscale - Shows all samples of the selected block of one camera as greyscale image. The x-axis is the pixel and the y-axis is the sample. Board, camera and the gamma values for black and white are set in the chart settings. When there are more than 2048 samples, neighbouring samples are averaged into one image line.&lt;/p&gt;&lt;p&gt;In noise, mean and greyscale mode the sample slider and the live view mode newest sample are not available, because these modes use more than one sample.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
            <property name="layoutDirection">
             <enum>Qt::LayoutDirection::LeftToRight</enum>
            </property>
@@ -1199,7 +1229,7 @@
      <x>0</x>
      <y>0</y>
      <width>906</width>
-     <height>23</height>
+     <height>21</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuFile">
