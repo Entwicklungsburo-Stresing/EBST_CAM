@@ -136,10 +136,10 @@ void DialogRMS::on_spinBoxBoard_valueChanged(int index)
 
 void DialogRMS::updateSampleBlockLimits()
 {
-	int nos = settings.value(settingNosPath, settingNosDefault).toInt();
+	int nos = settings.value(settingNosPath, settingNosDefault).toDouble();
 	ui->spinBox_lastsample->setMaximum(nos);
 	ui->spinBox_firstsample->setMaximum(ui->spinBox_lastsample->value() - 1);
-	int nob = settings.value(settingNobPath, settingNobDefault).toInt();
+	int nob = settings.value(settingNobPath, settingNobDefault).toDouble();
 	ui->spinBox_block->setMaximum(nob);
 	return;
 }

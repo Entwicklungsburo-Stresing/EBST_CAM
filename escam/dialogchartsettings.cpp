@@ -198,7 +198,7 @@ void DialogChartSettings::on_pushButtonDefault_pressed()
 	}
 	
 	ui.spinBoxNoiseMeanFirstSample->setValue(settingNoiseMeanFirstSampleDefault);
-	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toInt();
+	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
 	ui.spinBoxNoiseMeanLastSample->setValue(std::min<uint32_t>(settingNoiseMeanLastSampleDefault, nos));
 	
 	ui.spinBoxGreyscaleBoard->setValue(settingGreyscaleBoardDefault);
@@ -337,7 +337,7 @@ void DialogChartSettings::on_spinBoxGreyscaleGammaWhite_valueChanged(int value)
  */
 void DialogChartSettings::loadNoiseMeanSettings()
 {
-	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toInt();
+	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
 	uint32_t firstSample = settings.value(settingNoiseMeanFirstSamplePath, settingNoiseMeanFirstSampleDefault).toInt();
 	uint32_t lastSample = settings.value(settingNoiseMeanLastSamplePath, settingNoiseMeanLastSampleDefault).toInt();
 
