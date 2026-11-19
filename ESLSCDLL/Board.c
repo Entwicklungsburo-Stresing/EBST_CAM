@@ -2606,10 +2606,11 @@ double CalcRamUsageInMB(uint32_t nos, uint32_t nob)
 /**
  * @brief Calculate TRMS noise value of one pixel.
  *
- * Calculates RMS of TRMS_pixel in the range of samples from firstSample to lastSample. Only calculates RMS from one block.
+ * Calculates mean and RMS of TRMS_pixel in the range of samples from firstSample to lastSample, lastSample included. Only calculates RMS from one block.
+ * The noise is the sample standard deviation. When only one sample is used, the noise is 0.
  * @param[in] drvno identifier of PCIe card, 0 ... @ref MAXPCIECARDS, when there is only one PCIe board: always 0
- * @param[in] firstSample start sample to calculate RMS. 0...(nos-2). Typical value: 10, to skip overexposed first samples
- * @param[in] lastSample last sample to calculate RMS. firstSample+1...(nos-1).
+ * @param[in] firstSample start sample to calculate RMS. 0...(nos-1). Typical value: 10, to skip overexposed first samples
+ * @param[in] lastSample last sample to calculate RMS (included). firstSample...(nos-1).
  * @param[in] block block of which to calculate RMS. 0...(nob-1).
  * @param[in] TRMS_pixel pixel for calculating noise (0...(PIXEL-1))
  * @param[in] CAMpos index for camcount (0...(CAMCNT-1))
@@ -2621,10 +2622,10 @@ es_status_codes CalcTrms(uint32_t drvno, uint32_t firstSample, uint32_t lastSamp
 {
 	if(!mwf || !trms)
 		return es_invalid_pointer;
-	if (firstSample >= lastSample || lastSample >= settings_struct.nos || userBuffer[drvno] == 0)
+	if (firstSample > lastSample || lastSample >= settings_struct.nos || userBuffer[drvno] == 0)
 	{
-		//error: firstSample must be smaller than lastSample
-		ES_LOG("Calc Trms failed. lastSample must be greater than firstSample and both in boundaries of nos, drvno: %"PRIu32", firstSample: %"PRIu32", lastSample: %"PRIu32", block: %"PRIu32", TRMS_pixel: %"PRIu32", CAMpos: %"PRIu16", Nospb: %"PRIu32"\n", drvno, firstSample, lastSample, block, TRMS_pixel, CAMpos, settings_struct.nos);
+		//error: firstSample must not be greater than lastSample
+		ES_LOG("Calc Trms failed. lastSample must not be smaller than firstSample and both in boundaries of nos, drvno: %"PRIu32", firstSample: %"PRIu32", lastSample: %"PRIu32", block: %"PRIu32", TRMS_pixel: %"PRIu32", CAMpos: %"PRIu16", Nospb: %"PRIu32"\n", drvno, firstSample, lastSample, block, TRMS_pixel, CAMpos, settings_struct.nos);
 		*mwf = -1;
 		*trms = -1;
 		return es_parameter_out_of_range;
@@ -2656,18 +2657,20 @@ es_status_codes CalcTrms(uint32_t drvno, uint32_t firstSample, uint32_t lastSamp
  * @param[in] sampleCount Sample size of this calculation
  * @param[in] TRMSVals Data array for this calculation
  * @param[out] mwf mean value
- * @param[out] trms rms value
+ * @param[out] trms rms value as sample standard deviation, 0 when sampleCount < 2
  */
 void GetRmsVal(uint32_t sampleCount, uint16_t* TRMSVals, double* mwf, double* trms)
 {
 	*mwf = 0.0;
 	*trms = 0.0;
-	if (sampleCount < 2) return;
+	if (sampleCount == 0) return;
 
 	double sum = 0.0;
 	for (uint32_t i = 0; i < sampleCount; i++)
 		sum += TRMSVals[i];
 	double mean = sum / sampleCount;
+	*mwf = mean;
+	if (sampleCount < 2) return;
 
 	double sumSquareDeviation = 0.0;
 	for (uint32_t i = 0; i < sampleCount; i++)
@@ -2676,7 +2679,6 @@ void GetRmsVal(uint32_t sampleCount, uint16_t* TRMSVals, double* mwf, double* tr
 		sumSquareDeviation += deviation * deviation;
 	}
 
-	*mwf = mean;
 	*trms = sqrt(sumSquareDeviation / (sampleCount - 1));
 	return;
 }

@@ -1942,7 +1942,7 @@ DllAccess void DLLFillUserBufferWithDummyData()
 /**
  * @copydoc CalcTrms
  */
-DllAccess es_status_codes DLLCalcTrms(uint32_t drvno, uint32_t firstSample, uint32_t lastSample, uint32_t block, uint32_t TRMS_pixel, uint16_t CAMpos, double* mwf, double* trms)
+DllAccess es_status_codes DLLCalcTrmsOfBlock(uint32_t drvno, uint32_t firstSample, uint32_t lastSample, uint32_t block, uint32_t TRMS_pixel, uint16_t CAMpos, double* mwf, double* trms)
 {
 	return CalcTrms(drvno, firstSample, lastSample, block, TRMS_pixel, CAMpos, mwf, trms);
 }
@@ -1950,9 +1950,10 @@ DllAccess es_status_codes DLLCalcTrms(uint32_t drvno, uint32_t firstSample, uint
 /**
  * @brief Calculate TRMS noise value of one pixel for all used boards.
  *
- * Calculates RMS of TRMS_pixel in the range of samples from firstSample to lastSample. Only calculates RMS from one block. Boards set by settings parameter @ref measurement_settings.board_sel are used.
- * @param[in] firstSample start sample to calculate RMS. 0...(nos-2). Typical value: 10, to skip overexposed first samples
- * @param[in] lastSample last sample to calculate RMS. firstSample+1...(nos-1).
+ * Calculates mean and RMS of TRMS_pixel in the range of samples from firstSample to lastSample, lastSample included. Only calculates RMS from one block. Boards set by settings parameter @ref measurement_settings.board_sel are used.
+ * The noise is the sample standard deviation. When only one sample is used, the noise is 0.
+ * @param[in] firstSample start sample to calculate RMS. 0...(nos-1). Typical value: 10, to skip overexposed first samples
+ * @param[in] lastSample last sample to calculate RMS (included). firstSample...(nos-1).
  * @param[in] block block of which to calculate RMS. 0...(nob-1).
  * @param[in] TRMS_pixel pixel for calculating noise (0...(PIXEL-1))
  * @param[in] CAMpos index for camcount (0...(CAMCNT-1))
@@ -1968,7 +1969,7 @@ DllAccess es_status_codes DLLCalcTrms(uint32_t drvno, uint32_t firstSample, uint
  * @param[out] trms4 pointer for noise for board 4
  * @return @ref es_status_codes
  */
-DllAccess es_status_codes DLLCalcTrms_multipleBoards(uint32_t firstSample, uint32_t lastSample, uint32_t block, uint32_t TRMS_pixel, uint16_t CAMpos, double* mwf0, double* trms0, double* mwf1, double* trms1, double* mwf2, double* trms2, double* mwf3, double* trms3, double* mwf4, double* trms4)
+DllAccess es_status_codes DLLCalcTrmsOfBlock_multipleBoards(uint32_t firstSample, uint32_t lastSample, uint32_t block, uint32_t TRMS_pixel, uint16_t CAMpos, double* mwf0, double* trms0, double* mwf1, double* trms1, double* mwf2, double* trms2, double* mwf3, double* trms3, double* mwf4, double* trms4)
 {
 	es_status_codes status = es_no_error;
 	double* mwf[MAXPCIECARDS] = { mwf0, mwf1, mwf2, mwf3, mwf4 };
@@ -1985,6 +1986,51 @@ DllAccess es_status_codes DLLCalcTrms_multipleBoards(uint32_t firstSample, uint3
 		}
 	}
 	return status;
+}
+
+/**
+ * @brief DEPRECATED. Use @ref DLLCalcTrmsOfBlock instead. This function will be removed in the next major release.
+ *
+ * Calculates mean and RMS of TRMS_pixel in the range of samples from firstSample to lastSample, lastSample not included. Always uses block 0.
+ * @param[in] drvno identifier of PCIe card, 0 ... @ref MAXPCIECARDS, when there is only one PCIe board: always 0
+ * @param[in] firstSample start sample to calculate RMS. 0...(nos-1). Typical value: 10, to skip overexposed first samples
+ * @param[in] lastSample sample after the last sample to calculate RMS (not included). firstSample+1...nos.
+ * @param[in] TRMS_pixel pixel for calculating noise (0...(PIXEL-1))
+ * @param[in] CAMpos index for camcount (0...(CAMCNT-1))
+ * @param[out] mwf pointer for mean value
+ * @param[out] trms pointer for noise
+ * @return @ref es_status_codes
+ */
+DllAccess es_status_codes DLLCalcTrms(uint32_t drvno, uint32_t firstSample, uint32_t lastSample, uint32_t TRMS_pixel, uint16_t CAMpos, double* mwf, double* trms)
+{
+	// lastSample was not included in the old version and block 0 was always used. lastSample = 0 underflows and is rejected as out of range by CalcTrms.
+	return CalcTrms(drvno, firstSample, lastSample - 1, 0, TRMS_pixel, CAMpos, mwf, trms);
+}
+
+/**
+ * @brief DEPRECATED. Use @ref DLLCalcTrmsOfBlock_multipleBoards instead. This function will be removed in the next major release.
+ *
+ * Calculates mean and RMS of TRMS_pixel in the range of samples from firstSample to lastSample, lastSample not included. Always uses block 0. Boards set by settings parameter @ref measurement_settings.board_sel are used.
+ * @param[in] firstSample start sample to calculate RMS. 0...(nos-1). Typical value: 10, to skip overexposed first samples
+ * @param[in] lastSample sample after the last sample to calculate RMS (not included). firstSample+1...nos.
+ * @param[in] TRMS_pixel pixel for calculating noise (0...(PIXEL-1))
+ * @param[in] CAMpos index for camcount (0...(CAMCNT-1))
+ * @param[out] mwf0 pointer for mean value for board 0
+ * @param[out] trms0 pointer for noise for board 0
+ * @param[out] mwf1 pointer for mean value for board 1
+ * @param[out] trms1 pointer for noise for board 1
+ * @param[out] mwf2 pointer for mean value for board 2
+ * @param[out] trms2 pointer for noise for board 2
+ * @param[out] mwf3 pointer for mean value for board 3
+ * @param[out] trms3 pointer for noise for board 3
+ * @param[out] mwf4 pointer for mean value for board 4
+ * @param[out] trms4 pointer for noise for board 4
+ * @return @ref es_status_codes
+ */
+DllAccess es_status_codes DLLCalcTrms_multipleBoards(uint32_t firstSample, uint32_t lastSample, uint32_t TRMS_pixel, uint16_t CAMpos, double* mwf0, double* trms0, double* mwf1, double* trms1, double* mwf2, double* trms2, double* mwf3, double* trms3, double* mwf4, double* trms4)
+{
+	// lastSample was not included in the old version and block 0 was always used.
+	return DLLCalcTrmsOfBlock_multipleBoards(firstSample, lastSample - 1, 0, TRMS_pixel, CAMpos, mwf0, trms0, mwf1, trms1, mwf2, trms2, mwf3, trms3, mwf4, trms4);
 }
 
 /**
