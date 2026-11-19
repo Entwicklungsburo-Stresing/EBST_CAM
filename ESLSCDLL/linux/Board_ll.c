@@ -260,9 +260,10 @@ es_status_codes CleanupDriver(uint32_t drvno)
 	return es_no_error;
 }
 
-es_status_codes _ExitDriver(uint32_t drvno)
+es_status_codes _ExitDriver()
 {
-	lscpcie_close(drvno);
+	for (uint32_t drvno = 0; drvno < number_of_boards; drvno++)
+		lscpcie_close(drvno);
 	return es_no_error;
 }
 
@@ -361,10 +362,9 @@ uint16_t checkSpaceKeyState()
 	return 0;
 }
 
-es_status_codes SetPriority(uint32_t threadp)
+es_status_codes SetPriority()
 {
 	//TODO: implement me
-	(void)threadp;
 	return es_no_error;
 }
 
