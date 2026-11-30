@@ -28,8 +28,6 @@ public:
 	~MainWindow();
 	Lsc lsc;
 	Ui::MainWindow* ui;
-	uint32_t greyscale_viewer_board = 0;
-	uint32_t greyscale_viewer_camera = 0;
 signals:
 	void nosChanged();
 public slots:
@@ -87,11 +85,9 @@ private slots:
 	void on_actionDAC_triggered();
 	void on_actionIO_Control_triggered();
 	void on_actionIO_Control_legacy_triggered();
-	void on_actionShow_triggered();
 	void loadSettings();
 	void on_actionDump_board_registers_triggered();
 	void on_pushButtonStartStop_pressed();
-	void on_horizontalSliderBlock_valueChanged();
 	void on_actionExport_triggered();
 	void on_actionImport_triggered();
 	void showCurrentScan();
@@ -100,7 +96,6 @@ private slots:
 	void on_actionExport_data_triggered();
 	void on_actionImport_data_triggered();
 	void on_actionspecial_pixels_triggered();
-	void on_actionGreyscaleSettings_triggered();
 	void on_actionServo_triggered();
 	void on_checkBoxLoopMeasurement_stateChanged(int state);
 	void readScanFrequencyBit();

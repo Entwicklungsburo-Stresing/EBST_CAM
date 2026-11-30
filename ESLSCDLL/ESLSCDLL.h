@@ -238,6 +238,7 @@ DllAccess void DLLErrMsgBoxOff();
 DllAccess es_status_codes DLLAbout();
 DllAccess void DLLErrorMsg(char ErrMsg[20]);
 //************  2d greyscale viewer
+// Deprecated, will be removed in the next major release. Display the data in your own application instead.
 DllAccess void DLLStart2dViewer(uint32_t drvno, uint32_t block, uint16_t camera, uint16_t pixel, uint32_t nos);
 DllAccess void DLLShowNewBitmap(uint32_t drvno, uint32_t block, uint16_t camera, uint16_t pixel, uint32_t nos);
 DllAccess void DLLDeinit2dViewer();

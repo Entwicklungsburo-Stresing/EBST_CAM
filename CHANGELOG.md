@@ -16,6 +16,7 @@ The hardware version number was the current hardware version of the PCIe card at
 #### Fixed
 #### Deprecated
 * DLLCalcTrms and DLLCalcTrms_multipleBoards. Use DLLCalcTrmsOfBlock and DLLCalcTrmsOfBlock_multipleBoards instead. The deprecated functions will be removed in the next major release.
+* Greyscale viewer: DLLStart2dViewer, DLLShowNewBitmap, DLLDeinit2dViewer, DLLSetGammaValue, DLLGetGammaWhite and DLLGetGammaBlack. ESLSCDLL will not show windows anymore. Display the data in your own application instead, for example with DLLCopyOneBlockOfOneCamera or DLLCalcTrmsOfAllPixels. The deprecated functions will be removed in the next major release.
 ### Other Changes
 #### Added
 * Escam: new chart data modes Noise, Mean and Greyscale next to Raw Data. Noise and Mean show the noise / mean value of each pixel over a sample range of the selected block. Greyscale shows all samples of the selected block of one camera as a greyscale image. With more than 2048 samples, neighbouring samples are averaged into one image line.
@@ -26,6 +27,7 @@ The hardware version number was the current hardware version of the PCIe card at
 * Escam: add greyscale image mirroring and axis locking; improve axis fitting and zoom restoration when switching chart modes.
 * Escam: improve Noise/Mean and Greyscale performance for large sample counts.
 #### Removed
+* Escam: menu Greyscale Viewer. Use the chart data mode Greyscale instead.
 #### Fixed
 * Escam: correct Noise/Mean block boundaries, RMS calculation arguments, and sample/block count handling in chart settings and the RMS dialog.
 * Escam: correct greyscale orientation and refresh behavior, and prevent invalid gamma ranges.

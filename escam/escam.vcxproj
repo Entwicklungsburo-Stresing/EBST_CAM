@@ -238,7 +238,6 @@ del $(ProjectDir).qmake.stash
     <ClCompile Include="dialogdac.cpp" />
     <ClCompile Include="dialogdsc.cpp" />
     <ClCompile Include="dialogfancontrol.cpp" />
-    <ClCompile Include="dialoggreyscalesettings.cpp" />
     <ClCompile Include="dialogioctrl.cpp" />
     <ClCompile Include="dialogioctrl_legacy.cpp" />
     <ClCompile Include="dialogpulsegenerator.cpp" />
@@ -275,7 +274,6 @@ del $(ProjectDir).qmake.stash
     <QtMoc Include="dialogioctrl.h" />
     <QtMoc Include="camerasettingswidget.h" />
     <QtMoc Include="dialogspecialpixels.h" />
-    <QtMoc Include="dialoggreyscalesettings.h" />
     <ClInclude Include="crosshairs.h" />
     <QtMoc Include="dialogtriggerinfo.h" />
     <QtMoc Include="dialogchartsettings.h" />
@@ -324,7 +322,6 @@ del $(ProjectDir).qmake.stash
     <QtUic Include="dialogdac.ui" />
     <QtUic Include="dialogdsc.ui" />
     <QtUic Include="dialogfancontrol.ui" />
-    <QtUic Include="dialoggreyscalesettings.ui" />
     <QtUic Include="dialogioctrl.ui" />
     <QtUic Include="dialogioctrl_legacy.ui" />
     <QtUic Include="dialogpulsegenerator.ui" />

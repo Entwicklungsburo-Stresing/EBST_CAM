@@ -2088,8 +2088,10 @@ DllAccess es_status_codes DLLAbout()
 }
 
 /**
-* @copydoc Start2dViewer
-*/
+ * @brief DEPRECATED. The greyscale viewer will be removed from ESLSCDLL in the next major release. Display the data in your own application instead, for example with DLLCopyOneBlockOfOneCamera or DLLCalcTrmsOfAllPixels.
+ *
+ * @copydetails Start2dViewer
+ */
 DllAccess void DLLStart2dViewer(uint32_t drvno, uint32_t block, uint16_t camera, uint16_t pixel, uint32_t nos)
 {
 #ifdef WIN32
@@ -2099,8 +2101,10 @@ DllAccess void DLLStart2dViewer(uint32_t drvno, uint32_t block, uint16_t camera,
 }
 
 /**
-* @copydoc ShowNewBitmap
-*/
+ * @brief DEPRECATED. The greyscale viewer will be removed from ESLSCDLL in the next major release. Display the data in your own application instead, for example with DLLCopyOneBlockOfOneCamera or DLLCalcTrmsOfAllPixels.
+ *
+ * @copydetails ShowNewBitmap
+ */
 DllAccess void DLLShowNewBitmap(uint32_t drvno, uint32_t block, uint16_t camera, uint16_t pixel, uint32_t nos)
 {
 #ifdef WIN32
@@ -2110,8 +2114,10 @@ DllAccess void DLLShowNewBitmap(uint32_t drvno, uint32_t block, uint16_t camera,
 }
 
 /**
-* @copydoc Deinit2dViewer
-*/
+ * @brief DEPRECATED. The greyscale viewer will be removed from ESLSCDLL in the next major release. Display the data in your own application instead, for example with DLLCopyOneBlockOfOneCamera or DLLCalcTrmsOfAllPixels.
+ *
+ * @copydetails Deinit2dViewer
+ */
 DllAccess void DLLDeinit2dViewer()
 {
 #ifdef WIN32
@@ -2121,8 +2127,10 @@ DllAccess void DLLDeinit2dViewer()
 }
 
 /**
-* @copydoc SetGammaValue
-*/
+ * @brief DEPRECATED. The greyscale viewer will be removed from ESLSCDLL in the next major release. Display the data in your own application instead, for example with DLLCopyOneBlockOfOneCamera or DLLCalcTrmsOfAllPixels.
+ *
+ * @copydetails SetGammaValue
+ */
 DllAccess void DLLSetGammaValue(uint16_t white, uint16_t black)
 {
 #ifdef WIN32
@@ -2131,8 +2139,10 @@ DllAccess void DLLSetGammaValue(uint16_t white, uint16_t black)
 }
 
 /**
-* @copydoc GetGammaWhite
-*/
+ * @brief DEPRECATED. The greyscale viewer will be removed from ESLSCDLL in the next major release. Display the data in your own application instead, for example with DLLCopyOneBlockOfOneCamera or DLLCalcTrmsOfAllPixels.
+ *
+ * @copydetails GetGammaWhite
+ */
 DllAccess uint16_t DLLGetGammaWhite()
 {
 #ifdef WIN32
@@ -2143,8 +2153,10 @@ DllAccess uint16_t DLLGetGammaWhite()
 }
 
 /**
-* @copydoc GetGammaBlack
-*/
+ * @brief DEPRECATED. The greyscale viewer will be removed from ESLSCDLL in the next major release. Display the data in your own application instead, for example with DLLCopyOneBlockOfOneCamera or DLLCalcTrmsOfAllPixels.
+ *
+ * @copydetails GetGammaBlack
+ */
 DllAccess uint16_t DLLGetGammaBlack()
 {
 #ifdef WIN32

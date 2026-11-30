@@ -1300,21 +1300,10 @@
     <addaction name="actionFanControl"/>
     <addaction name="actionPulse_Generator"/>
    </widget>
-   <widget class="QMenu" name="menuGreyscale_Viewer">
-    <property name="title">
-     <string>Greyscale Viewer</string>
-    </property>
-    <property name="toolTipsVisible">
-     <bool>true</bool>
-    </property>
-    <addaction name="actionShow"/>
-    <addaction name="actionGreyscaleSettings"/>
-   </widget>
    <addaction name="menuFile"/>
    <addaction name="menuSettings"/>
    <addaction name="menuWindow"/>
    <addaction name="menuChart"/>
-   <addaction name="menuGreyscale_Viewer"/>
    <addaction name="menuHelp"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
@@ -1413,11 +1402,6 @@
     <string>Greyscale viewer</string>
    </property>
   </action>
-  <action name="actionShow">
-   <property name="text">
-    <string>Show</string>
-   </property>
-  </action>
   <action name="actionGamma">
    <property name="text">
     <string>Gamma...</string>
@@ -1441,11 +1425,6 @@
   <action name="actionspecial_pixels">
    <property name="text">
     <string>Special pixels</string>
-   </property>
-  </action>
-  <action name="actionGreyscaleSettings">
-   <property name="text">
-    <string>Settings</string>
    </property>
   </action>
   <action name="actionfifo_pixels">

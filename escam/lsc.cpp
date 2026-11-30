@@ -405,46 +405,6 @@ void Lsc::setContinuousMeasurement(bool on)
 }
 
 /**
- * @copydoc DLLShowNewBitmap
- */
-void Lsc::showNewBitmap(uint32_t drvno, uint32_t block, uint16_t camera, uint16_t pixel, uint32_t nos)
-{
-	return DLLShowNewBitmap(drvno, block, camera, pixel, nos);
-}
-
-/**
- * @copydoc DLLStart2dViewer
- */
-void Lsc::start2dViewer(uint32_t drvno, uint32_t block, uint16_t camera, uint16_t pixel, uint32_t nos)
-{
-	return DLLStart2dViewer(drvno, block, camera, pixel, nos);
-}
-
-/**
- * @copydoc DLLSetGammaValue
- */
-void Lsc::setGammaValue(uint16_t white, uint16_t black)
-{
-	return DLLSetGammaValue(white, black);
-}
-
-/**
- * @copydoc GetGammaWhite
- */
-uint16_t Lsc::getGammaWhite()
-{
-	return DLLGetGammaWhite();
-}
-
-/**
- * @copydoc DLLGetGammaBlack
- */
-uint16_t Lsc::getGammaBlack()
-{
-	return DLLGetGammaBlack();
-}
-
-/**
  * @copydoc DLLReadScanFrequencyBit
  */
 es_status_codes Lsc::readScanFrequencyBit(uint32_t drvno, bool* scanFrequencyTooHigh)

@@ -89,9 +89,6 @@
     <ClCompile Include="dialogspecialpixels.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="dialoggreyscalesettings.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="crosshairs.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -233,9 +230,6 @@
     <QtUic Include="dialogspecialpixels.ui">
       <Filter>Form Files</Filter>
     </QtUic>
-    <QtUic Include="dialoggreyscalesettings.ui">
-      <Filter>Form Files</Filter>
-    </QtUic>
     <QtUic Include="dialogtriggerinfo.ui">
       <Filter>Form Files</Filter>
     </QtUic>
@@ -304,9 +298,6 @@
       <Filter>Header Files</Filter>
     </QtMoc>
     <QtMoc Include="dialogspecialpixels.h">
-      <Filter>Header Files</Filter>
-    </QtMoc>
-    <QtMoc Include="dialoggreyscalesettings.h">
       <Filter>Header Files</Filter>
     </QtMoc>
     <QtMoc Include="dialogtriggerinfo.h">

@@ -63,9 +63,6 @@ SOURCES += \
     pulsegeneratorwidget.cpp \
     ../shared_src/es_status_codes.c \
     hooks.cpp
-win32 {
-    SOURCES += dialoggreyscalesettings.cpp
-}
 
 DISTFILES += \
     LscUI.qml \
@@ -91,10 +88,6 @@ FORMS += \
     numericconverterwidget.ui \
     pulsegeneratorwidget.ui \
     mainwindow.ui
-win32 {
-    FORMS += \
-    dialoggreyscalesettings.ui
-}
 
 HEADERS += \
     camerasettingswidget.h \
@@ -130,10 +123,6 @@ HEADERS += \
     ../shared_src/default_settings.h \
     ../version.h \
     hooks.h
-win32 {
-    HEADERS += 	\
-    dialoggreyscalesettings.h
-}
 
 unix {
     LIBS += -L../ESLSCDLL -lESLSCDLL

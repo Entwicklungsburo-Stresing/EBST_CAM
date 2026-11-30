@@ -17,9 +17,6 @@
 #include "dialogfancontrol.h"
 #include "dialogreferencemeasurement.h"
 #include "dialogpulsegenerator.h"
-#ifdef WIN32
-#include "dialoggreyscalesettings.h"
-#endif
 #include <algorithm>
 
 // Maximum number of lines of the greyscale image. More samples are averaged into one line.
@@ -95,10 +92,6 @@ MainWindow::MainWindow(QWidget* parent)
 	lsc.moveToThread(&measurementThread);
 	connect(&measurementThread, &QThread::started, &lsc, &Lsc::startMeasurement);
 	connect(&lsc, &Lsc::measureDone, &measurementThread, &QThread::quit);
-#ifdef __linux__
-	// disable gray scale menu on Linux
-	ui->menuGreyscale_Viewer->setEnabled(false);
-#endif
 	// disable axes menu until first finish of measurement to avoid crash
 	ui->actionAxes->setEnabled(false);
 	// Hide the verify data file action in release mode
@@ -761,22 +754,6 @@ void MainWindow::on_allBlocksDone()
 {
 	//display camera data
 	loadCameraData();
-#ifdef WIN32
-	uint32_t board_sel = settings.value(settingBoardSelPath, settingBoardSelDefault).toDouble();
-	for (uint32_t drvno = 0; drvno < lsc.numberOfBoards; drvno++)
-	{
-		// Check if the drvno'th bit is set
-		if ((board_sel >> drvno) & 1)
-		{
-			settings.beginGroup("board" + QString::number(drvno));
-			uint16_t pixelcount = settings.value(settingPixelPath, settingPixelDefault).toDouble();
-			settings.endGroup();
-			uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
-			uint32_t block = ui->horizontalSliderBlock->value() - 1;
-			lsc.showNewBitmap(drvno, block, 0, pixelcount, nos);
-		}
-	}
-#endif
 	showCurrentScan();
 	return;
 }
@@ -1055,40 +1032,6 @@ void MainWindow::on_actionspecial_pixels_triggered()
 }
 
 /**
- * @brief This slot opens the gray scale viewer. Only on windows.
- * @return none
- */
-void MainWindow::on_actionShow_triggered()
-{
-#ifdef WIN32
-	settings.beginGroup("board" + QString::number(greyscale_viewer_board));
-	uint16_t pixelcount = settings.value(settingPixelPath, settingPixelDefault).toDouble();
-	settings.endGroup();
-	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
-	uint32_t block = ui->horizontalSliderBlock->value() - 1;
-	lsc.start2dViewer(greyscale_viewer_board, block, greyscale_viewer_camera, pixelcount, nos);
-#endif
-	return;
-}
-
-/**
- * @brief This slot sends the new block to gray scale viewer.
- * @return none
- */
-void MainWindow::on_horizontalSliderBlock_valueChanged()
-{
-#ifdef WIN32
-	settings.beginGroup("board" + QString::number(greyscale_viewer_board));
-	uint16_t pixelcount = settings.value(settingPixelPath, settingPixelDefault).toDouble();
-	settings.endGroup();
-	uint32_t nos = settings.value(settingNosPath, settingNosDefault).toDouble();
-	uint32_t block = ui->horizontalSliderBlock->value() - 1;
-	lsc.showNewBitmap(greyscale_viewer_board, block, greyscale_viewer_camera, pixelcount, nos);
-#endif
-	return;
-}
-
-/**
  * @brief This slot opens a save file dialog to export the settings.
  * @return none
  */
@@ -1258,16 +1201,6 @@ void MainWindow::on_checkBoxLoopMeasurement_stateChanged(int state)
 	return;
 }
 
-void MainWindow::on_actionGreyscaleSettings_triggered()
-{
-#ifdef WIN32
-	DialogGreyscaleSettings* dialog = new DialogGreyscaleSettings(this);
-	dialog->setAttribute(Qt::WA_DeleteOnClose);
-	dialog->show();
-	return;
-#endif
-}
-
 void MainWindow::on_actionServo_triggered()
 {
 	DialogServo* dialog = new DialogServo(this);
@@ -1433,7 +1366,7 @@ std::vector<double> MainWindow::calcCameraData(const CameraIterationData& meta, 
 		double* mwf = (mode == CameraDataMode::Mean) ? dest : nullptr;
 		double* trms = (mode == CameraDataMode::Noise) ? dest : nullptr;
 		es_status_codes status = lsc.calcTrmsOfAllPixels(meta.cameras[i].drvno, firstSample, lastSample, block, meta.cameras[i].cam, mwf, trms);
-			if (status != es_no_error) return {};
+		if (status != es_no_error) return {};
 		dataOffset += meta.pixelsPerCamera[i];
 	}
 	return data;
@@ -1499,7 +1432,7 @@ void MainWindow::loadCameraDataGreyscale()
 		uint32_t firstSample = static_cast<uint32_t>(static_cast<uint64_t>(line) * nos / lines);
 		uint32_t lastSample = static_cast<uint32_t>(static_cast<uint64_t>(line + 1) * nos / lines) - 1;
 		es_status_codes status = lsc.calcTrmsOfAllPixels(drvno, firstSample, lastSample, block, cam, lineMean.data(), nullptr);
-			if (status != es_no_error) return;
+		if (status != es_no_error) return;
 		uint16_t* lineData = data.data() + static_cast<size_t>(line) * pixel;
 		for (uint32_t px = 0; px < pixel; px++)
 			lineData[px] = static_cast<uint16_t>(lineMean[px] + 0.5);

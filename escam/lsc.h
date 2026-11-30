@@ -60,11 +60,6 @@ public:
 	es_status_codes getImpactSignal2(uint32_t drvno, uint32_t sample, uint32_t block, uint16_t camera_pos, uint32_t* impactSignal);
 	es_status_codes getAllSpecialPixelInformation(uint32_t drvno, uint32_t sample, uint32_t block, uint16_t camera_pos, struct special_pixels* sp);
 	void setContinuousMeasurement(bool on);
-	void showNewBitmap(uint32_t drvno, uint32_t cur_nob, uint16_t cam, uint16_t pixel, uint32_t nos);
-	void start2dViewer(uint32_t drvno, uint32_t cur_nob, uint16_t cam, uint16_t pixel, uint32_t nos);
-	void setGammaValue(uint16_t white, uint16_t black);
-	uint16_t getGammaWhite();
-	uint16_t getGammaBlack();
 	es_status_codes readScanFrequencyBit(uint32_t drvno, bool* scanFrequencyTooHigh);
 	es_status_codes resetScanFrequencyBit(uint32_t drvno);
 	es_status_codes readBlockFrequencyBit(uint32_t drvno, bool* blockFrequencyTooHigh);
