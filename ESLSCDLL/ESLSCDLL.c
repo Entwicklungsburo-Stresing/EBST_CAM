@@ -1989,6 +1989,14 @@ DllAccess es_status_codes DLLCalcTrmsOfBlock_multipleBoards(uint32_t firstSample
 }
 
 /**
+ * @copydoc CalcTrmsOfAllPixels
+ */
+DllAccess es_status_codes DLLCalcTrmsOfAllPixels(uint32_t drvno, uint32_t firstSample, uint32_t lastSample, uint32_t block, uint16_t camera, double* mwf, double* trms)
+{
+	return CalcTrmsOfAllPixels(drvno, firstSample, lastSample, block, camera, mwf, trms);
+}
+
+/**
  * @brief DEPRECATED. Use @ref DLLCalcTrmsOfBlock instead. This function will be removed in the next major release.
  *
  * Calculates mean and RMS of TRMS_pixel in the range of samples from firstSample to lastSample, lastSample not included. Always uses block 0.

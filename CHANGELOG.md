@@ -10,6 +10,7 @@ The hardware version number was the current hardware version of the PCIe card at
 ### API Changes
 #### Added
 * Add function DLLCalcTrmsOfBlock and DLLCalcTrmsOfBlock_multipleBoards. Like DLLCalcTrms, but with the new parameter block to select the block. lastSample is included in the calculation.
+* Add function DLLCalcTrmsOfAllPixels. Calculates mean and noise of all pixels of one camera at once. Much faster than calling DLLCalcTrmsOfBlock for each pixel.
 #### Changed
 #### Removed
 #### Fixed

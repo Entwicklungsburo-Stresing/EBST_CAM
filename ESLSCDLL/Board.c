@@ -2684,6 +2684,79 @@ void GetRmsVal(uint32_t sampleCount, uint16_t* TRMSVals, double* mwf, double* tr
 }
 
 /**
+ * @brief Calculate mean and TRMS noise value of all pixels of one camera.
+ *
+ * Calculates mean and RMS of each pixel in the range of samples from firstSample to lastSample, lastSample included. Only calculates from one block.
+ * The samples are read one after another, which is much faster than calling CalcTrms for each pixel when the sample range is big.
+ * The noise is the sample standard deviation. When only one sample is used, the noise is 0.
+ * The mean of consecutive sample ranges can also be used to reduce the number of lines of a greyscale image.
+ * @param[in] drvno identifier of PCIe card, 0 ... @ref MAXPCIECARDS, when there is only one PCIe board: always 0
+ * @param[in] firstSample first sample to calculate. 0...(nos-1)
+ * @param[in] lastSample last sample to calculate (included). firstSample...(nos-1)
+ * @param[in] block block of which to calculate. 0...(nob-1)
+ * @param[in] camera camera position (0...(CAMCNT-1))
+ * @param[out] mwf Array for the mean value of each pixel. Make sure that the size of the array is >= pixel. Can be NULL, when the mean values are not needed.
+ * @param[out] trms Array for the noise value of each pixel. Make sure that the size of the array is >= pixel. Can be NULL, when the noise values are not needed.
+ * @return @ref es_status_codes
+ */
+es_status_codes CalcTrmsOfAllPixels(uint32_t drvno, uint32_t firstSample, uint32_t lastSample, uint32_t block, uint16_t camera, double* mwf, double* trms)
+{
+	if (!mwf && !trms)
+		return es_invalid_pointer;
+	if (drvno >= MAXPCIECARDS || firstSample > lastSample || lastSample >= settings_struct.nos || userBuffer[drvno] == 0)
+	{
+		ES_LOG("Calc Trms of all pixels failed. lastSample must not be smaller than firstSample and both in boundaries of nos, drvno: %"PRIu32", firstSample: %"PRIu32", lastSample: %"PRIu32", block: %"PRIu32", camera: %"PRIu16", Nospb: %"PRIu32"\n", drvno, firstSample, lastSample, block, camera, settings_struct.nos);
+		return es_parameter_out_of_range;
+	}
+	uint32_t pixel = settings_struct.camera_settings[drvno].pixel;
+	// uint64_t can't overflow: 65535^2 * (2^32 - 1) < 2^64
+	uint64_t* sum = calloc(pixel, sizeof(uint64_t));
+	// The sum of squares is only needed for the noise.
+	uint64_t* sumOfSquares = trms ? calloc(pixel, sizeof(uint64_t)) : NULL;
+	if (!sum || (trms && !sumOfSquares))
+	{
+		free(sum);
+		free(sumOfSquares);
+		return es_allocating_memory_failed;
+	}
+	es_status_codes status = es_no_error;
+	for (uint32_t sample = firstSample; sample <= lastSample; sample++)
+	{
+		uint16_t* pSample = NULL;
+		status = GetOneSamplePointer(drvno, sample, block, camera, &pSample, NULL);
+		if (status != es_no_error) break;
+		for (uint32_t px = 0; px < pixel; px++)
+			sum[px] += pSample[px];
+		if (sumOfSquares)
+		{
+			for (uint32_t px = 0; px < pixel; px++)
+				sumOfSquares[px] += (uint64_t)pSample[px] * pSample[px];
+		}
+	}
+	if (status == es_no_error)
+	{
+		uint32_t sampleCount = lastSample - firstSample + 1;
+		for (uint32_t px = 0; px < pixel; px++)
+		{
+			double mean = (double)sum[px] / sampleCount;
+			if (mwf) mwf[px] = mean;
+			if (!trms) continue;
+			if (sampleCount < 2)
+			{
+				trms[px] = 0.0;
+				continue;
+			}
+			double variance = ((double)sumOfSquares[px] - (double)sum[px] * mean) / (sampleCount - 1);
+			// Rounding can make the variance slightly negative when all values are equal
+			trms[px] = sqrt(variance > 0.0 ? variance : 0.0);
+		}
+	}
+	free(sum);
+	free(sumOfSquares);
+	return status;
+}
+
+/**
  * @brief Checks content of FIFO.
  *
  * @param[in] drvno identifier of PCIe card, 0 ... @ref MAXPCIECARDS, when there is only one PCIe board: always 0
