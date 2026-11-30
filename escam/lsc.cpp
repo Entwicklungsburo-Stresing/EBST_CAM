@@ -212,6 +212,14 @@ es_status_codes Lsc::calcTRMS(uint32_t drvno, uint32_t firstSample, uint32_t las
 }
 
 /**
+ * @copydoc DLLCalcTrmsOfAllPixels
+ */
+es_status_codes Lsc::calcTrmsOfAllPixels(uint32_t drvno, uint32_t firstSample, uint32_t lastSample, uint32_t block, uint16_t camera, double* mwf, double* trms)
+{
+	return DLLCalcTrmsOfAllPixels(drvno, firstSample, lastSample, block, camera, mwf, trms);
+}
+
+/**
  * @copydoc DLLAbortMeasurement
  */
 es_status_codes Lsc::abortMeasurement()

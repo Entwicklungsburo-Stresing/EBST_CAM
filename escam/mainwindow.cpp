@@ -21,7 +21,6 @@
 #include "dialoggreyscalesettings.h"
 #endif
 #include <algorithm>
-#include <cmath>
 
 // Maximum number of lines of the greyscale image. More samples are averaged into one line.
 constexpr uint32_t greyscaleMaxLines = 2048;
@@ -1410,9 +1409,7 @@ MainWindow::CameraIterationData MainWindow::collectCameraMetadata(uint32_t board
  * @brief Calculate noise or mean of each pixel of the given cameras.
  *
  * Uses the sample range from the chart settings (1-based, last sample included) and the block of the block slider.
- * The samples are read one after another and sum and sum of squares are accumulated for each pixel. This reads the
- * user buffer sequentially, which is much faster than calling calcTRMS for each pixel when nos is big.
- * Noise is the sample standard deviation, like in CalcTrms of ESLSCDLL.
+ * The calculation is done by DLLCalcTrmsOfAllPixels. Noise is the sample standard deviation.
  * @param[in] meta Cameras to calculate, see collectCameraMetadata().
  * @param[in] mode Noise or mean.
  * @return Noise or mean values of all cameras one after another. Empty, when the data could not be read.
@@ -1426,44 +1423,18 @@ std::vector<double> MainWindow::calcCameraData(const CameraIterationData& meta, 
 	lastSample = std::clamp<uint32_t>(lastSample, 2, nos) - 1;
 	uint32_t firstSample = settings.value(settingNoiseMeanFirstSamplePath, settingNoiseMeanFirstSampleDefault).toUInt();
 	firstSample = std::clamp<uint32_t>(firstSample, 1, lastSample) - 1;
-	uint32_t sampleCount = lastSample - firstSample + 1;
 	uint32_t block = static_cast<uint32_t>(ui->horizontalSliderBlock->value() - 1);
 
 	std::vector<double> data(meta.data_array_size, 0.0);
 	size_t dataOffset = 0;
 	for (size_t i = 0; i < meta.cameras.size(); i++)
 	{
-		uint32_t pixel = meta.pixelsPerCamera[i];
-		std::vector<uint16_t> sampleData(pixel);
-		// uint64_t can't overflow: 65535^2 * (2^32 - 1) < 2^64
-		std::vector<uint64_t> sum(pixel, 0);
-		std::vector<uint64_t> sumOfSquares(pixel, 0);
-		for (uint32_t sample = firstSample; sample <= lastSample; sample++)
-		{
-			es_status_codes status = lsc.copyOneSample(meta.cameras[i].drvno, sample, block, meta.cameras[i].cam, sampleData.data());
+		double* dest = data.data() + dataOffset;
+		double* mwf = (mode == CameraDataMode::Mean) ? dest : nullptr;
+		double* trms = (mode == CameraDataMode::Noise) ? dest : nullptr;
+		es_status_codes status = lsc.calcTrmsOfAllPixels(meta.cameras[i].drvno, firstSample, lastSample, block, meta.cameras[i].cam, mwf, trms);
 			if (status != es_no_error) return {};
-			for (uint32_t px = 0; px < pixel; px++)
-			{
-				uint64_t value = sampleData[px];
-				sum[px] += value;
-				sumOfSquares[px] += value * value;
-			}
-		}
-		for (uint32_t px = 0; px < pixel; px++)
-		{
-			double mean = static_cast<double>(sum[px]) / sampleCount;
-			if (mode == CameraDataMode::Mean)
-			{
-				data[dataOffset + px] = mean;
-			}
-			else
-			{
-				double variance = (static_cast<double>(sumOfSquares[px]) - static_cast<double>(sum[px]) * mean) / (sampleCount - 1);
-				// Rounding can make the variance slightly negative when all values are equal
-				data[dataOffset + px] = std::sqrt(std::max(variance, 0.0));
-			}
-		}
-		dataOffset += pixel;
+		dataOffset += meta.pixelsPerCamera[i];
 	}
 	return data;
 }
@@ -1502,7 +1473,8 @@ void MainWindow::loadCameraDataNoiseMean(CameraDataMode mode)
  * @brief Show all samples of the selected block of one camera as greyscale image.
  *
  * Board and camera are taken from the chart settings. To keep memory usage and render time independent of nos,
- * the image has at most greyscaleMaxLines lines. When nos is bigger, neighbouring samples are averaged into one line.
+ * the image has at most greyscaleMaxLines lines. When nos is bigger, neighbouring samples are averaged into one line
+ * with DLLCalcTrmsOfAllPixels.
  */
 void MainWindow::loadCameraDataGreyscale()
 {
@@ -1519,26 +1491,18 @@ void MainWindow::loadCameraDataGreyscale()
 	settings.endGroup();
 
 	uint32_t lines = std::min(nos, greyscaleMaxLines);
-	std::vector<uint16_t> sampleData(pixel);
-	std::vector<uint64_t> lineSum(pixel);
+	std::vector<double> lineMean(pixel);
 	std::vector<uint16_t> data(static_cast<size_t>(pixel) * lines);
 	for (uint32_t line = 0; line < lines; line++)
 	{
-		// The samples firstSample ... lastSample are averaged into this line.
+		// The mean of the samples firstSample ... lastSample is this line.
 		uint32_t firstSample = static_cast<uint32_t>(static_cast<uint64_t>(line) * nos / lines);
 		uint32_t lastSample = static_cast<uint32_t>(static_cast<uint64_t>(line + 1) * nos / lines) - 1;
-		std::fill(lineSum.begin(), lineSum.end(), 0);
-		for (uint32_t sample = firstSample; sample <= lastSample; sample++)
-		{
-			es_status_codes status = lsc.copyOneSample(drvno, sample, block, cam, sampleData.data());
+		es_status_codes status = lsc.calcTrmsOfAllPixels(drvno, firstSample, lastSample, block, cam, lineMean.data(), nullptr);
 			if (status != es_no_error) return;
-			for (uint32_t px = 0; px < pixel; px++)
-				lineSum[px] += sampleData[px];
-		}
-		uint32_t samplesInLine = lastSample - firstSample + 1;
 		uint16_t* lineData = data.data() + static_cast<size_t>(line) * pixel;
 		for (uint32_t px = 0; px < pixel; px++)
-			lineData[px] = static_cast<uint16_t>(lineSum[px] / samplesInLine);
+			lineData[px] = static_cast<uint16_t>(lineMean[px] + 0.5);
 	}
 
 	ui->chartView->setGreyscaleData(data.data(), static_cast<int>(pixel), static_cast<int>(lines), static_cast<int>(nos));
