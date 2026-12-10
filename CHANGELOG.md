@@ -26,6 +26,7 @@ The hardware version number was the current hardware version of the PCIe card at
 * Escam: the sample slider and the live view mode "newest sample" are only available in Raw Data mode.
 * Escam: add greyscale image mirroring and axis locking; improve axis fitting and zoom restoration when switching chart modes.
 * Escam: improve Noise/Mean and Greyscale performance for large sample counts.
+* Update Qt to 6.12.1
 #### Removed
 * Escam: menu Greyscale Viewer. Use the chart data mode Greyscale instead.
 #### Fixed
