@@ -15,6 +15,7 @@ Usage:
 
 import argparse
 import datetime
+import os
 import re
 import subprocess
 import sys
@@ -26,12 +27,36 @@ UNRELEASED_PATTERN = re.compile(r"^##\s+\[?unreleased\]?\s*$", re.IGNORECASE)
 REPO = Path(__file__).resolve().parent.parent
 
 
-def git(*args, check=True):
+def ensure_ssh_agent():
+    """Ensure ssh-agent is running and ssh-add the key if needed."""
+    try:
+        # Try to start ssh-agent if not running
+        result = subprocess.run(["ssh-agent", "-s"], capture_output=True, text=True, check=True)
+        for line in result.stdout.split("\n"):
+            if line.startswith("export"):
+                key, value = line.replace("export ", "").split("=", 1)
+                value = value.rstrip(";")
+                os.environ[key] = value
+        # Try to add the key (will prompt for passphrase)
+        subprocess.call(["ssh-add"])
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        # ssh-agent not available, continue anyway
+        pass
+
+
+def git(*args, check=True, interactive=False):
     """Run a git command in the repository and return its output."""
-    result = subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True)
-    if check and result.returncode != 0:
-        sys.exit(f"git {' '.join(args)} failed:\n{result.stderr.strip()}")
-    return result.stdout.strip()
+    if interactive:
+        # For interactive commands (like fetch), don't capture output
+        result = subprocess.run(["git", *args], cwd=REPO)
+        if check and result.returncode != 0:
+            sys.exit(f"git {' '.join(args)} failed")
+        return ""
+    else:
+        result = subprocess.run(["git", *args], cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if check and result.returncode != 0:
+            sys.exit(f"git {' '.join(args)} failed:\n{result.stderr.strip()}")
+        return result.stdout.strip()
 
 
 class TextFile:
@@ -125,6 +150,8 @@ def current_version(version_h):
 
 
 def main():
+    ensure_ssh_agent()
+
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("version", help="new version, e.g. 4.25.0")
     parser.add_argument("--dry-run", action="store_true", help="only show the changes, do not write, commit or tag")
@@ -144,7 +171,7 @@ def main():
     upstream = git("rev-parse", "--abbrev-ref", "@{u}", check=False)
     if upstream:
         remote = upstream.split("/", 1)[0]
-        git("fetch", remote, "--tags")
+        git("fetch", remote, "--tags", interactive=True)
         behind = git("rev-list", "--count", f"HEAD..{upstream}")
         if behind != "0":
             sys.exit(f"'{branch}' is {behind} commit(s) behind {upstream}, pull first")
