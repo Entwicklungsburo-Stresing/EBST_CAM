@@ -18,8 +18,12 @@ The hardware version number was the current hardware version of the PCIe card at
 #### Changed
 #### Removed
 #### Fixed
-* Fix build on Linux: change deprecated xml keyword in dialogchartsettings.ui
 #### Deprecated
+
+## 4.26.1 - 2026-12-10
+### Other Changes
+#### Fixed
+* Fix build on Linux: change deprecated xml keyword in dialogchartsettings.ui
 
 ## 4.26.0 - 2026-12-10
 ### API Changes
