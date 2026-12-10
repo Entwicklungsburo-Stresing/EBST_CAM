@@ -13,8 +13,6 @@ The hardware version number was the current hardware version of the PCIe card at
 #### Changed
 #### Removed
 #### Fixed
-* DLLCalcTrms and DLLCalcTrms_multipleBoards: noise is now calculated as sample standard deviation (division by n-1 instead of n+1). The noise values are slightly higher than before.
-* DLLCalcTrms: memory leak when an error occurred during the calculation.
 #### Deprecated
 * DLLCalcTrms and DLLCalcTrms_multipleBoards. Use DLLCalcTrmsOfBlock and DLLCalcTrmsOfBlock_multipleBoards instead. The deprecated functions will be removed in the next major release.
 ### Other Changes
@@ -24,8 +22,15 @@ The hardware version number was the current hardware version of the PCIe card at
 * Escam: block selection in the RMS window.
 #### Changed
 * Escam: the sample slider and the live view mode "newest sample" are only available in Raw Data mode.
+* Escam: add greyscale image mirroring and axis locking; improve axis fitting and zoom restoration when switching chart modes.
+* Escam: improve Noise/Mean and Greyscale performance for large sample counts.
 #### Removed
 #### Fixed
+* Escam: correct Noise/Mean block boundaries, RMS calculation arguments, and sample/block count handling in chart settings and the RMS dialog.
+* Escam: correct greyscale orientation and refresh behavior, and prevent invalid gamma ranges.
+* Linux driver: close all boards when ExitDriver is called.
+* DLLCalcTrms and DLLCalcTrms_multipleBoards: noise is now calculated as sample standard deviation (division by n-1 instead of n+1). The noise values are slightly higher than before.
+* DLLCalcTrms: memory leak when an error occurred during the calculation.
 #### Deprecated
 
 ## 4.25.0 - 2026-11-18
