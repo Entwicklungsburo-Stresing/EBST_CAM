@@ -9,11 +9,22 @@ The hardware version number was the current hardware version of the PCIe card at
 ## Unreleased
 ### API Changes
 #### Added
-* Add function DLLCalcTrmsOfBlock and DLLCalcTrmsOfBlock_multipleBoards. Like DLLCalcTrms, but with the new parameter block to select the block. lastSample is included in the calculation.
-* Add function DLLCalcTrmsOfAllPixels. Calculates mean and noise of all pixels of one camera at once. Much faster than calling DLLCalcTrmsOfBlock for each pixel.
 #### Changed
 #### Removed
 #### Fixed
+#### Deprecated
+### Other Changes
+#### Added
+#### Changed
+#### Removed
+#### Fixed
+#### Deprecated
+
+## 4.26.0 - 2026-12-10
+### API Changes
+#### Added
+* Add function DLLCalcTrmsOfBlock and DLLCalcTrmsOfBlock_multipleBoards. Like DLLCalcTrms, but with the new parameter block to select the block. lastSample is included in the calculation.
+* Add function DLLCalcTrmsOfAllPixels. Calculates mean and noise of all pixels of one camera at once. Much faster than calling DLLCalcTrmsOfBlock for each pixel.
 #### Deprecated
 * DLLCalcTrms and DLLCalcTrms_multipleBoards. Use DLLCalcTrmsOfBlock and DLLCalcTrmsOfBlock_multipleBoards instead. The deprecated functions will be removed in the next major release.
 * Greyscale viewer: DLLStart2dViewer, DLLShowNewBitmap, DLLDeinit2dViewer, DLLSetGammaValue, DLLGetGammaWhite and DLLGetGammaBlack. ESLSCDLL will not show windows anymore. Display the data in your own application instead, for example with DLLCopyOneBlockOfOneCamera or DLLCalcTrmsOfAllPixels. The deprecated functions will be removed in the next major release.
@@ -35,7 +46,6 @@ The hardware version number was the current hardware version of the PCIe card at
 * Linux driver: close all boards when ExitDriver is called.
 * DLLCalcTrms and DLLCalcTrms_multipleBoards: noise is now calculated as sample standard deviation (division by n-1 instead of n+1). The noise values are slightly higher than before.
 * DLLCalcTrms: memory leak when an error occurred during the calculation.
-#### Deprecated
 
 ## 4.25.0 - 2026-11-18
 ### API Changes
